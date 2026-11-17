@@ -6,11 +6,12 @@
 
 using System;
 using System.Collections.Generic;
+using FlowLab.Geometry.Meshes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.Game.Camera;
 
-namespace FlowLab.Geometry.Meshes;
+namespace FlowLab.Rendering;
 
 public sealed class DrawableMesh : IDisposable
 {

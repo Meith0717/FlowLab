@@ -27,7 +27,8 @@ public class SceneCreationScreen : GameScreen
 
     private readonly GameServiceContainer _services;
     private readonly AxisRenderer _axisRenderer;
-    private readonly BlueprintPlacer _blueprintPlacer;
+    private readonly SceneEditor _sceneEditor;
+    private readonly BlueprintRenderer _blueprintRenderer;
 
     public SceneCreationScreen(GameServiceContainer services)
         : base(services, RuntimeDimension.ThreeD)
@@ -39,7 +40,9 @@ public class SceneCreationScreen : GameScreen
         var world = Host.World;
         _services = services;
         _axisRenderer = new AxisRenderer(graphics) { AxisLength = 1 };
-        _blueprintPlacer = new BlueprintPlacer(world, graphics);
+        _sceneEditor = new SceneEditor();
+        _blueprintRenderer = new BlueprintRenderer(graphics);
+        _sceneEditor.BlueprintAdded += blueprint => _blueprintRenderer.AddMesh(blueprint.Mesh);
 
         var camera3D = Host.Camera3D!;
         var particleShader = contentProvider.Get<Effect>("ParticleShader");
@@ -49,7 +52,8 @@ public class SceneCreationScreen : GameScreen
 
         var geometryModule = new GeometryModule(Config, pathService.GetPath(AppPaths.Models));
         Host.Services.AddService(geometryModule);
-        Host.Services.AddService(_blueprintPlacer);
+        Host.Services.AddService(_sceneEditor);
+        Host.Services.AddService(new SceneBaker(world, Config));
     }
 
     public override void Initialize()
@@ -73,14 +77,14 @@ public class SceneCreationScreen : GameScreen
 
         var camera3D = Host.Camera3D!;
         _axisRenderer.Draw(camera3D);
-        _blueprintPlacer.Draw(camera3D);
+        _blueprintRenderer.Draw(_sceneEditor, camera3D);
     }
 
     public override void Dispose()
     {
         base.Dispose();
         _axisRenderer.Dispose();
-        _blueprintPlacer.Dispose();
+        _blueprintRenderer.Dispose();
         GC.SuppressFinalize(this);
     }
 }

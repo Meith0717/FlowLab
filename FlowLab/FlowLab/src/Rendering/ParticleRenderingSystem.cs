@@ -142,7 +142,11 @@ public class ParticleRenderingSystem : IDrawSystem, IUpdateSystem
             ) =>
             {
                 eShaderData.Position = eKinematics.Position;
-                eShaderData.Color = boundaryColumn.Has(e) ? Color.Gray : Color.DodgerBlue;
+                // Boundaries of both kinds share BoundaryTag, so their particle
+                // color cannot come from ParticleStyles' per-type identity.
+                eShaderData.Color = boundaryColumn.Has(e)
+                    ? Color.Gray
+                    : ParticleStyles.ColorOf(ParticleType.Fluid);
                 _instanceData[_particleCount] = eShaderData;
                 _particleCount++;
             }

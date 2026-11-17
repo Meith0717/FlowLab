@@ -6,29 +6,44 @@
 
 using System;
 using System.Collections.Generic;
-using System.Numerics;
+using FlowLab.Authoring;
+using FlowLab.Core;
 using FlowLab.Geometry.Meshes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.Game.Camera;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Rendering;
 
+/// <summary>
+///     Draws the scene under construction: one line-list skeleton per distinct
+///     mesh, transformed by its blueprint. The selected blueprint is highlighted.
+/// </summary>
 public class BlueprintRenderer(GraphicsDevice graphicsDevice) : IDisposable
 {
     private readonly Dictionary<Mesh, DrawableMesh> _meshes = [];
 
     public void AddMesh(Mesh mesh)
     {
-        if (_meshes.TryGetValue(mesh, out _))
+        if (_meshes.ContainsKey(mesh))
             return;
+
         _meshes.Add(mesh, new DrawableMesh(graphicsDevice, mesh));
     }
 
-    public void DrawMesh(Mesh mesh, Camera3D camera, Matrix4x4 model, Color color)
+    public void Draw(SceneEditor editor, Camera3D camera)
     {
-        if (_meshes.TryGetValue(mesh, out var drawableMesh))
-            drawableMesh.Draw(camera, model, color);
+        for (var i = 0; i < editor.Blueprints.Count; i++)
+        {
+            var blueprint = editor.Blueprints[i];
+            if (!_meshes.TryGetValue(blueprint.Mesh, out var drawableMesh))
+                continue;
+
+            var color = i == editor.SelectedIndex
+                ? Color.Red
+                : ParticleStyles.ColorOf(blueprint.ParticleType);
+            drawableMesh.Draw(camera, blueprint.ComposeMatrix(), color);
+        }
     }
 
     public void Dispose()

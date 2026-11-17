@@ -23,7 +23,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly GeometryModule _geometryModule = gameServices.Get<GeometryModule>();
-    private readonly BlueprintPlacer _blueprintPlacer = gameServices.Get<BlueprintPlacer>();
+    private readonly SceneEditor _sceneEditor = gameServices.Get<SceneEditor>();
 
     public override void Initialize()
     {
@@ -82,7 +82,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
         };
         layer.Add(particleTypeSelector);
 
-        var meshText = new UiText(defaultFont, "Particle Type:")
+        var meshText = new UiText(defaultFont, "Mesh:")
         {
             Y = 120,
             RelX = 0,
@@ -127,7 +127,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
             OnClickAction = () =>
             {
                 var meshId = meshSelector.Value;
-                _blueprintPlacer.CreateBlueprint(
+                _sceneEditor.AddBlueprint(
                     _geometryModule.GetMesh(meshId),
                     particleTypeSelector.Value
                 );
