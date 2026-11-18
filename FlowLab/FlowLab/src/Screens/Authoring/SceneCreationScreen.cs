@@ -29,6 +29,7 @@ public class SceneCreationScreen : GameScreen
     private readonly AxisRenderer _axisRenderer;
     private readonly SceneEditor _sceneEditor;
     private readonly BlueprintRenderer _blueprintRenderer;
+    private readonly SceneGizmo _sceneGizmo;
 
     public SceneCreationScreen(GameServiceContainer services)
         : base(services, RuntimeDimension.ThreeD)
@@ -43,6 +44,7 @@ public class SceneCreationScreen : GameScreen
         _sceneEditor = new SceneEditor();
         _blueprintRenderer = new BlueprintRenderer(graphics);
         _sceneEditor.BlueprintAdded += blueprint => _blueprintRenderer.AddMesh(blueprint.Mesh);
+        _sceneGizmo = new SceneGizmo(graphics);
 
         var camera3D = Host.Camera3D!;
         var particleShader = contentProvider.Get<Effect>("ParticleShader");
@@ -69,6 +71,7 @@ public class SceneCreationScreen : GameScreen
             _services.GetService<ScreenManager>().PopScreenAndAbove(this);
 
         base.Update(elapsedMs, inputHandler, uiScale);
+        _sceneGizmo.Update(Host.Camera3D!, _sceneEditor);
     }
 
     public override void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
@@ -78,6 +81,7 @@ public class SceneCreationScreen : GameScreen
         var camera3D = Host.Camera3D!;
         _axisRenderer.Draw(camera3D);
         _blueprintRenderer.Draw(_sceneEditor, camera3D);
+        _sceneGizmo.Draw(camera3D);
     }
 
     public override void Dispose()
@@ -85,6 +89,7 @@ public class SceneCreationScreen : GameScreen
         base.Dispose();
         _axisRenderer.Dispose();
         _blueprintRenderer.Dispose();
+        _sceneGizmo.Dispose();
         GC.SuppressFinalize(this);
     }
 }

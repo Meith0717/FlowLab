@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using FlowLab.Core;
 using FlowLab.Geometry.Meshes;
 using Vector3 = System.Numerics.Vector3;
@@ -96,6 +97,58 @@ public class SceneEditor
 
     public void SetMode(TransformationMode mode) => _mode = mode;
 
+    /// <summary>Absolute setters for pointer-driven manipulation (gizmo drags).</summary>
+    public void SetTranslation(Vector3 translation)
+    {
+        if (TryGetSelected(out var blueprint))
+            blueprint.Translation = translation;
+    }
+
+    /// <summary>
+    ///     Rotates the selected blueprint around a world axis (right-hand rule),
+    ///     composing the delta onto the current orientation via quaternions.
+    ///     This keeps gizmo/keyboard rotations correct regardless of the Euler
+    ///     angles already present; <see cref="Blueprint.Rotation" /> stays Euler
+    ///     (YXZ: yaw, pitch, roll).
+    /// </summary>
+    public void Rotate(Axis axis, float radiansDelta)
+    {
+        if (radiansDelta == 0 || !TryGetSelected(out var blueprint))
+            return;
+
+        var current = ToQuaternion(blueprint.Rotation);
+        var deltaAxis = axis switch
+        {
+            Axis.X => new Vector3(1f, 0f, 0f),
+            Axis.Y => new Vector3(0f, 1f, 0f),
+            _ => new Vector3(0f, 0f, 1f),
+        };
+        var composed = Quaternion.CreateFromAxisAngle(deltaAxis, radiansDelta) * current;
+        blueprint.Rotation = ToEuler(composed);
+    }
+
+    private static Quaternion ToQuaternion(Vector3 rotation) =>
+        Quaternion.CreateFromYawPitchRoll(rotation.Y, rotation.X, rotation.Z);
+
+    private static Vector3 ToEuler(Quaternion quaternion)
+    {
+        const float half = 0.5f;
+        var pitch = MathF.Asin(Math.Clamp(
+            2f * (quaternion.X * quaternion.W - quaternion.Y * quaternion.Z),
+            -1f,
+            1f
+        ));
+        var yaw = MathF.Atan2(
+            2f * (quaternion.X * quaternion.Z + quaternion.Y * quaternion.W),
+            1f - 2f * (quaternion.X * quaternion.X + quaternion.Y * quaternion.Y)
+        );
+        var roll = MathF.Atan2(
+            2f * (quaternion.X * quaternion.Y + quaternion.Z * quaternion.W),
+            1f - 2f * (quaternion.X * quaternion.X + quaternion.Z * quaternion.Z)
+        );
+        return new Vector3(pitch, yaw, roll);
+    }
+
     public void CycleTransformationMode()
     {
         _mode = Modes[((int)_mode + 1) % Modes.Length];
@@ -131,7 +184,7 @@ public class SceneEditor
                 Select(ref blueprint.Translation, axis) += delta;
                 break;
             case TransformationMode.Rotation:
-                Select(ref blueprint.Rotation, axis) += delta;
+                Rotate(axis, delta);
                 break;
             case TransformationMode.Scale:
                 Select(ref blueprint.Scale, axis) += delta;
