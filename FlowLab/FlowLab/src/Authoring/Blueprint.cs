@@ -11,8 +11,9 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Authoring;
 
-public class Blueprint(Mesh mesh)
+public class Blueprint(string meshId, Mesh mesh)
 {
+    public readonly string MeshId = meshId;
     public readonly Mesh Mesh = mesh;
     public Vector3 Rotation = Vector3.Zero;
     public Vector3 Scale = Vector3.One;

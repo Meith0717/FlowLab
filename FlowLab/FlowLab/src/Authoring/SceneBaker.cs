@@ -65,7 +65,7 @@ public class SceneBaker(World world, SimConfig config)
         {
             ParticleType.Fluid => sampler.SampleVolume(),
             ParticleType.StaticBoundary => sampler.SampleSurface(),
-            ParticleType.DynamicBoundary => sampler.SampleSurface(),
+            ParticleType.DynamicBoundary => sampler.SampleSurface(true),
             _ => throw new System.ArgumentOutOfRangeException(
                 nameof(blueprint.ParticleType),
                 blueprint.ParticleType,

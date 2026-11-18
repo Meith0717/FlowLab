@@ -128,6 +128,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
             {
                 var meshId = meshSelector.Value;
                 _sceneEditor.AddBlueprint(
+                    meshId,
                     _geometryModule.GetMesh(meshId),
                     particleTypeSelector.Value
                 );

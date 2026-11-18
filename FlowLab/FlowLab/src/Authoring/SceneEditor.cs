@@ -52,9 +52,9 @@ public class SceneEditor
     /// <summary>Raised after a blueprint was added; lets views register its mesh.</summary>
     public event Action<Blueprint>? BlueprintAdded;
 
-    public Blueprint AddBlueprint(Mesh mesh, ParticleType type)
+    public Blueprint AddBlueprint(string meshId, Mesh mesh, ParticleType type)
     {
-        var blueprint = new Blueprint(mesh) { ParticleType = type };
+        var blueprint = new Blueprint(meshId, mesh) { ParticleType = type };
         _blueprints.Add(blueprint);
         _selectedIndex = _blueprints.Count - 1;
         BlueprintAdded?.Invoke(blueprint);
@@ -87,9 +87,28 @@ public class SceneEditor
             _selectedIndex = -1;
     }
 
+    public void PrevSelection()
+    {
+        _selectedIndex--;
+        if (_selectedIndex < -1)
+            _selectedIndex = _blueprints.Count - 1;
+    }
+
+    public void SetMode(TransformationMode mode) => _mode = mode;
+
     public void CycleTransformationMode()
     {
         _mode = Modes[((int)_mode + 1) % Modes.Length];
+    }
+
+    /// <summary>Cycles the ParticleType of the selected blueprint.</summary>
+    public void CycleSelectedParticleType()
+    {
+        if (!TryGetSelected(out var blueprint))
+            return;
+
+        var types = Enum.GetValues<ParticleType>();
+        blueprint.ParticleType = types[((int)blueprint.ParticleType + 1) % types.Length];
     }
 
     /// <summary>Applies a signed step on one axis in the active transformation mode.</summary>
@@ -128,10 +147,7 @@ public class SceneEditor
             return;
 
         var delta = ScaleStep * direction;
-        blueprint.Scale = Vector3.Max(
-            blueprint.Scale + new Vector3(delta),
-            new Vector3(MinScale)
-        );
+        blueprint.Scale = Vector3.Max(blueprint.Scale + new Vector3(delta), new Vector3(MinScale));
     }
 
     private static void ClampScale(Blueprint blueprint)

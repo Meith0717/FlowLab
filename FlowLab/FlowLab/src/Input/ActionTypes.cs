@@ -31,6 +31,9 @@ public enum ActionTypes : byte
     IncreaseZ,
     DecreaseZ,
     SwitchTransformationState,
+    SelectTranslation,
+    SelectRotation,
+    SelectScale,
     IncreaseScale,
     DecreaseScale,
 }
