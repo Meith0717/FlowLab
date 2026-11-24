@@ -104,6 +104,14 @@ public class SceneEditor
             blueprint.Translation = translation;
     }
 
+    /// <summary>Sets the uniform scale, clamped to the minimum.</summary>
+    public void SetScale(Vector3 scale)
+    {
+        if (!TryGetSelected(out var blueprint))
+            return;
+        blueprint.Scale = Vector3.Max(scale, new Vector3(MinScale));
+    }
+
     /// <summary>
     ///     Rotates the selected blueprint around a world axis (right-hand rule),
     ///     composing the delta onto the current orientation via quaternions.

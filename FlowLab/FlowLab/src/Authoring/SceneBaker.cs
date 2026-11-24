@@ -27,7 +27,7 @@ public class SceneBaker(World world, SimConfig config)
 
     public int Bake(IReadOnlyList<Blueprint> blueprints)
     {
-        DestroyPreviousBake();
+        Clear();
 
         var factory = new ParticleFactory(world);
         var count = 0;
@@ -74,7 +74,7 @@ public class SceneBaker(World world, SimConfig config)
         };
     }
 
-    private void DestroyPreviousBake()
+    public void Clear()
     {
         foreach (var entity in _bakedEntities)
             world.DestroyEntity(entity);

@@ -18,7 +18,6 @@
 /processor:EffectProcessor
 /processorParam:DebugMode=Auto
 /processorParam:Defines=
-/processorParam:Version=3.8.6.1
 /build:effects/GaussianBlur.fx
 
 #begin effects/ParticleShader.fx
@@ -26,7 +25,6 @@
 /processor:EffectProcessor
 /processorParam:DebugMode=Auto
 /processorParam:Defines=
-/processorParam:Version=3.8.6.1
 /build:effects/ParticleShader.fx
 
 #begin fonts/defaultFont.spritefont
@@ -34,8 +32,19 @@
 /processor:FontDescriptionProcessor
 /processorParam:PremultiplyAlpha=True
 /processorParam:TextureFormat=Compressed
-/processorParam:Version=3.8.6.1
 /build:fonts/defaultFont.spritefont
+
+#begin textures/add.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/add.png
 
 #begin textures/arrowL.png
 /importer:TextureImporter
@@ -47,7 +56,6 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
 /build:textures/arrowL.png
 
 #begin textures/arrowR.png
@@ -60,10 +68,9 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
 /build:textures/arrowR.png
 
-#begin textures/button.png
+#begin textures/build.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -73,8 +80,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
-/build:textures/button.png
+/build:textures/build.png
 
 #begin textures/button.png
 /importer:TextureImporter
@@ -86,6 +92,29 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
 /build:textures/button.png
+
+#begin textures/eraser.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/eraser.png
+
+#begin textures/minus.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/minus.png
 

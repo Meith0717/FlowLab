@@ -78,6 +78,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
             RelWidth = .6f,
             HSpace = 15,
             TextScale = .15f,
+            ButtonScale = .9f,
             TextColor = Color.White,
         };
         layer.Add(particleTypeSelector);
@@ -104,6 +105,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
             RelWidth = .6f,
             HSpace = 15,
             TextScale = .15f,
+            ButtonScale = .9f,
             TextColor = Color.White,
         };
         layer.Add(meshSelector);

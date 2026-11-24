@@ -15,12 +15,14 @@ namespace FlowLab.Rendering;
 
 /// <summary>
 ///     Transform gizmo for the selected blueprint, following the editor's active
-///     mode: three translation arrows in Translation mode, three rotation rings
-///     (one per world axis) in Rotation mode; Scale mode has no handles yet.
-///     Drawn as line segments on top of the scene (depth test off). Interaction
-///     reads the mouse directly, like MonoKit's UI elements; camera orbit stays
-///     on the right mouse button and key input stays available as the precision
-///     tier. Rings drag the matching Euler component with angle snapping.
+///     mode: three translation arrows (with 3D cone heads) in Translation mode,
+///     three rotation rings in Rotation mode; Scale mode has no handles yet.
+///     All handles are drawn as camera-facing ribbons: thin quads expanded in
+///     world space to a constant screen thickness, since GPU line width is
+///     not portable in MonoGame. Drawn on top of the scene (depth test off).
+///     Interaction reads the mouse directly, like MonoKit's UI elements; camera
+///     orbit stays on the right mouse button and key input stays available as
+///     the precision tier. Rings drag the matching rotation with angle snapping.
 /// </summary>
 public sealed class SceneGizmo : IDisposable
 {
@@ -33,19 +35,30 @@ public sealed class SceneGizmo : IDisposable
         RingX,
         RingY,
         RingZ,
+        CenterScale,
     }
 
-    private const float ArrowLengthFactor = 0.18f;   // fraction of camera distance
-    private const float HoverThresholdPixels = 16f;  // constant pick radius on screen
-    private const float RingRadiusFactor = 0.8f;     // relative to arrow length
-    private const float HeadLengthFactor = 0.22f;    // relative to arrow length
-    private const float SnapStep = MathF.PI / 12f;   // 15 degrees
-                                                     // No per-axis sign needed: the ring basis
-                                                     // is right-handed and a positive measured
-                                                     // sweep matches System.Numerics' Euler
-                                                     // components (verified empirically).
+    private const float ArrowLengthFactor = 0.18f; // fraction of camera distance
+    private const float HoverThresholdPixels = 16f; // constant pick radius on screen
+    private const float RingRadiusFactor = 0.8f; // relative to arrow length
+    private const float HeadLengthFactor = 0.45f; // relative to arrow length
+    private const float HeadRadiusFactor = 0.06f; // relative to arrow length
+    private const float CubeSizeFactor = 0.2f;    // relative to arrow length
+    private const float ScaleDragDamping = 0.15f; // fraction of arrow length; smooths
+                                                  // center-grabs in the scale factor
+    private const float ShaftThicknessPx = 3f;
+    private const float ActiveThicknessMultiplier = 1.7f;
+    private const int ConeSides = 6;
+    private const int RingSegments = 48;
+    private const float SnapStep = MathF.PI / 12f; // 15 degrees
 
-    private const int VertexCapacity = 3 * 6 + 3 * 32 * 2; // 3 arrows, 3 rings
+    // No per-axis sign needed: the ring basis
+    // is right-handed and a positive measured
+    // sweep matches System.Numerics' Euler
+    // components (verified empirically).
+
+    private const int VertexCapacity =
+        3 * (6 + ConeSides * 3) + 3 * RingSegments * 6 + 12 * 6; // arrows, rings, cube
 
     private readonly GraphicsDevice _graphics;
     private readonly DynamicVertexBuffer _vertexBuffer;
@@ -59,6 +72,8 @@ public sealed class SceneGizmo : IDisposable
     private Handle _hover = Handle.None;
     private Handle _active = Handle.None;
     private bool _wasLeftDown;
+    private float _focalPixels = 1;
+    private float _cameraDistance;
     private float _arrowLength;
     private float _ringRadius;
     private Vector3 _center;
@@ -68,6 +83,9 @@ public sealed class SceneGizmo : IDisposable
     // object center).
     private Vector3 _grabCenter;
     private System.Numerics.Vector3 _grabTranslation;
+    private System.Numerics.Vector3 _grabScale;
+    private Vector3 _scalePlaneNormal;
+    private float _grabRadialDistance;
     private float _grabAxisT;
     private float _lastRingAngle;
     private float _accumulatedAngle;
@@ -82,11 +100,7 @@ public sealed class SceneGizmo : IDisposable
             VertexCapacity,
             BufferUsage.WriteOnly
         );
-        _effect = new BasicEffect(graphics)
-        {
-            LightingEnabled = false,
-            VertexColorEnabled = true,
-        };
+        _effect = new BasicEffect(graphics) { LightingEnabled = false, VertexColorEnabled = true };
     }
 
     public void Dispose()
@@ -112,8 +126,10 @@ public sealed class SceneGizmo : IDisposable
             _mode = _editor.Mode;
 
         _center = ToXna(_blueprint.Translation);
-        _arrowLength = ArrowLengthFactor * Vector3.Distance(camera.Position, _center);
+        _cameraDistance = Vector3.Distance(camera.Position, _center);
+        _arrowLength = ArrowLengthFactor * _cameraDistance;
         _ringRadius = RingRadiusFactor * _arrowLength;
+        _focalPixels = 0.5f * _graphics.Viewport.Height / MathF.Tan(camera.Fov * 0.5f);
 
         var mouse = Mouse.GetState();
         var leftDown = mouse.LeftButton == ButtonState.Pressed;
@@ -121,11 +137,11 @@ public sealed class SceneGizmo : IDisposable
 
         if (_active == Handle.None)
         {
-            _hover = PickHandle(ray, camera);
+            _hover = PickHandle(ray);
             if (leftDown && !_wasLeftDown && _hover != Handle.None)
             {
                 _active = _hover;
-                BeginDrag(ray);
+                BeginDrag(ray, camera);
             }
         }
         else if (!leftDown)
@@ -134,7 +150,7 @@ public sealed class SceneGizmo : IDisposable
         }
         else
         {
-            UpdateDrag(ray);
+            UpdateDrag(ray, camera);
         }
 
         _wasLeftDown = leftDown;
@@ -145,7 +161,7 @@ public sealed class SceneGizmo : IDisposable
         if (!_hasTarget)
             return;
 
-        var count = BuildVertices();
+        var count = BuildVertices(camera);
         if (count == 0)
             return;
         _vertexBuffer.SetData(_vertices, 0, count);
@@ -162,7 +178,7 @@ public sealed class SceneGizmo : IDisposable
         foreach (var pass in _effect.CurrentTechnique.Passes)
         {
             pass.Apply();
-            _graphics.DrawPrimitives(PrimitiveType.LineList, 0, count / 2);
+            _graphics.DrawPrimitives(PrimitiveType.TriangleList, 0, count / 3);
         }
         _graphics.DepthStencilState = previousDepth;
         _graphics.RasterizerState = previousRasterizer;
@@ -170,13 +186,11 @@ public sealed class SceneGizmo : IDisposable
 
     // ---------------------------------------------------------------- picking
 
-    private Handle PickHandle(Ray ray, Camera3D camera)
+    private Handle PickHandle(Ray ray)
     {
         // Constant screen-space target: convert a pixel radius to world units
         // at the gizmo's depth, so handles stay equally clickable at any zoom.
-        var distance = Vector3.Distance(camera.Position, _center);
-        var focalPixels = 0.5f * _graphics.Viewport.Height / MathF.Tan(camera.Fov * 0.5f);
-        var threshold = HoverThresholdPixels * distance / focalPixels;
+        var threshold = HoverThresholdPixels * _cameraDistance / _focalPixels;
 
         var best = Handle.None;
         var bestDistance = threshold;
@@ -193,6 +207,15 @@ public sealed class SceneGizmo : IDisposable
             best = TryRing(ray, Handle.RingY, best, ref bestDistance);
             best = TryRing(ray, Handle.RingZ, best, ref bestDistance);
         }
+        else if (_mode == SceneEditor.TransformationMode.Scale)
+        {
+            var centerDistance = RayPointDistance(ray, _center);
+            if (centerDistance < threshold)
+            {
+                bestDistance = centerDistance;
+                best = Handle.CenterScale;
+            }
+        }
 
         return best;
     }
@@ -202,20 +225,15 @@ public sealed class SceneGizmo : IDisposable
     ///     circle, stable independent of the view angle (unlike a plane radial
     ///     test).
     /// </summary>
-    private Handle TryRing(
-        Ray ray,
-        Handle handle,
-        Handle currentBest,
-        ref float bestDistance
-    )
+    private Handle TryRing(Ray ray, Handle handle, Handle currentBest, ref float bestDistance)
     {
         var axis = AxisVector(HandleAxis(handle));
         var (base1, base2) = RingBasis(axis);
-        const int samples = 32;
-        for (var i = 0; i < samples; i++)
+        for (var i = 0; i < RingSegments; i++)
         {
-            var angle = 2 * MathF.PI * i / samples;
-            var point = _center + _ringRadius * (MathF.Cos(angle) * base1 + MathF.Sin(angle) * base2);
+            var angle = 2 * MathF.PI * i / RingSegments;
+            var point =
+                _center + _ringRadius * (MathF.Cos(angle) * base1 + MathF.Sin(angle) * base2);
             var sampleDistance = RayPointDistance(ray, point);
             if (sampleDistance >= bestDistance)
                 continue;
@@ -333,7 +351,7 @@ public sealed class SceneGizmo : IDisposable
 
     // ------------------------------------------------------------------- drag
 
-    private void BeginDrag(Ray ray)
+    private void BeginDrag(Ray ray, Camera3D camera)
     {
         if (IsRing(_active))
         {
@@ -343,13 +361,23 @@ public sealed class SceneGizmo : IDisposable
             return;
         }
 
+        if (_active == Handle.CenterScale)
+        {
+            _grabCenter = _center;
+            _grabScale = _blueprint.Scale;
+            _scalePlaneNormal = Vector3.Normalize(_center - camera.Position);
+            var grabPoint = RayPlaneHit(ray, _grabCenter, _scalePlaneNormal) ?? _center;
+            _grabRadialDistance = Vector3.Distance(grabPoint, _grabCenter);
+            return;
+        }
+
         _grabCenter = _center;
         _grabTranslation = _blueprint.Translation;
         if (ClosestRayLine(ray, _grabCenter, AxisVector(HandleAxis(_active)), out var lineT))
             _grabAxisT = lineT;
     }
 
-    private void UpdateDrag(Ray ray)
+    private void UpdateDrag(Ray ray, Camera3D camera)
     {
         if (IsRing(_active))
         {
@@ -368,6 +396,20 @@ public sealed class SceneGizmo : IDisposable
             return;
         }
 
+        if (_active == Handle.CenterScale)
+        {
+            if (RayPlaneHit(ray, _grabCenter, _scalePlaneNormal) is { } point)
+            {
+                // Damped radial factor avoids the divide-by-zero when grabbing
+                // the cube dead-center; damping stays constant during a drag.
+                var radial = Vector3.Distance(point, _grabCenter);
+                var damping = Math.Max(_grabRadialDistance, ScaleDragDamping * _arrowLength);
+                var factor = (radial + damping) / (_grabRadialDistance + damping);
+                _editor.SetScale(ToSystem(_grabScale) * factor);
+            }
+            return;
+        }
+
         var axisDirection = AxisVector(HandleAxis(_active));
         if (ClosestRayLine(ray, _grabCenter, axisDirection, out var lineT))
             _editor.SetTranslation(
@@ -375,85 +417,197 @@ public sealed class SceneGizmo : IDisposable
             );
     }
 
+    /// <summary>Cursor-ray intersection with a plane, or null: behind the camera or parallel.</summary>
+    private static Vector3? RayPlaneHit(Ray ray, Vector3 planePoint, Vector3 planeNormal)
+    {
+        var denominator = Vector3.Dot(ray.Direction, planeNormal);
+        if (MathF.Abs(denominator) < 1e-6f)
+            return null;
+
+        var t = Vector3.Dot(planePoint - ray.Position, planeNormal) / denominator;
+        return t > 0 ? ray.Position + t * ray.Direction : null;
+    }
+
     // ----------------------------------------------------------------- visual
 
-    private int BuildVertices()
+    private int BuildVertices(Camera3D camera)
     {
         var cursor = 0;
         switch (_mode)
         {
             case SceneEditor.TransformationMode.Translation:
-                cursor = AddArrow(cursor, Handle.ArrowX, Vector3.UnitX);
-                cursor = AddArrow(cursor, Handle.ArrowY, Vector3.UnitY);
-                cursor = AddArrow(cursor, Handle.ArrowZ, Vector3.UnitZ);
+                cursor = AddArrow(cursor, Handle.ArrowX, Vector3.UnitX, camera);
+                cursor = AddArrow(cursor, Handle.ArrowY, Vector3.UnitY, camera);
+                cursor = AddArrow(cursor, Handle.ArrowZ, Vector3.UnitZ, camera);
                 break;
 
             case SceneEditor.TransformationMode.Rotation:
-                cursor = AddRing(cursor, Handle.RingX, Vector3.UnitX);
-                cursor = AddRing(cursor, Handle.RingY, Vector3.UnitY);
-                cursor = AddRing(cursor, Handle.RingZ, Vector3.UnitZ);
+                cursor = AddRing(cursor, Handle.RingX, Vector3.UnitX, camera);
+                cursor = AddRing(cursor, Handle.RingY, Vector3.UnitY, camera);
+                cursor = AddRing(cursor, Handle.RingZ, Vector3.UnitZ, camera);
+                break;
+
+            case SceneEditor.TransformationMode.Scale:
+                cursor = AddScaleCube(cursor, camera);
                 break;
         }
         return cursor;
     }
 
-    private int AddArrow(int cursor, Handle handle, Vector3 axis)
+    /// <summary>Axis-aligned cube outline at the center: grab it to scale uniformly.</summary>
+    private int AddScaleCube(int cursor, Camera3D camera)
     {
-        var color = HandleColor(handle);
-        var tip = _center + axis * _arrowLength;
-        cursor = AddLine(cursor, _center, tip, color);
+        var color = HandleColor(Handle.CenterScale);
+        var thicknessPx = HandleThickness(Handle.CenterScale);
+        var s = CubeSizeFactor * _arrowLength;
 
-        var headLength = HeadLengthFactor * _arrowLength;
-        var reference = MathF.Abs(axis.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY;
-        var side = Vector3.Normalize(Vector3.Cross(axis, reference));
-        var headBase = _center + axis * (_arrowLength - headLength);
-        cursor = AddLine(cursor, tip, headBase + side * headLength, color);
-        cursor = AddLine(cursor, tip, headBase - side * headLength, color);
-        return cursor;
-    }
-
-    private int AddRing(int cursor, Handle handle, Vector3 axis)
-    {
-        var color = HandleColor(handle);
-        var (base1, base2) = RingBasis(axis);
-        const int segments = 32;
-        for (var i = 0; i < segments; i++)
+        var corners = new Vector3[8];
+        for (var i = 0; i < 8; i++)
         {
-            var a0 = 2 * MathF.PI * i / segments;
-            var a1 = 2 * MathF.PI * (i + 1) / segments;
-            cursor = AddLine(
-                cursor,
-                _center + _ringRadius * (MathF.Cos(a0) * base1 + MathF.Sin(a0) * base2),
-                _center + _ringRadius * (MathF.Cos(a1) * base1 + MathF.Sin(a1) * base2),
-                color
+            corners[i] = _center + new Vector3(
+                (i & 1) == 0 ? -s : s,
+                (i & 2) == 0 ? -s : s,
+                (i & 4) == 0 ? -s : s
             );
+        }
+
+        // 12 edges: for each corner, connect to the corner flipped in one axis
+        // bit; j > i keeps each edge exactly once.
+        for (var i = 0; i < 8; i++)
+        {
+            for (var bit = 1; bit <= 4; bit <<= 1)
+            {
+                var j = i ^ bit;
+                if (j > i)
+                    cursor = AddRibbon(cursor, corners[i], corners[j], camera, color, thicknessPx);
+            }
         }
         return cursor;
     }
 
-    private int AddLine(int cursor, Vector3 from, Vector3 to, Color color)
+    private int AddArrow(int cursor, Handle handle, Vector3 axis, Camera3D camera)
     {
-        _vertices[cursor++] = new VertexPositionColor(from, color);
-        _vertices[cursor++] = new VertexPositionColor(to, color);
+        var color = HandleColor(handle);
+        var thicknessPx = HandleThickness(handle);
+
+        // Cone head: base circle faces the arrow, tip at the arrow's end.
+        var headLength = HeadLengthFactor * _arrowLength;
+        var headRadius = HeadRadiusFactor * _arrowLength;
+        var tip = _center + axis * _arrowLength;
+        var headBase = tip - axis * headLength;
+
+        var reference = MathF.Abs(axis.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY;
+        var perp1 = Vector3.Normalize(Vector3.Cross(axis, reference));
+        var perp2 = Vector3.Cross(axis, perp1);
+
+        for (var i = 0; i < ConeSides; i++)
+        {
+            var a0 = 2 * MathF.PI * i / ConeSides;
+            var a1 = 2 * MathF.PI * (i + 1) / ConeSides;
+            var base0 = headBase + headRadius * (MathF.Cos(a0) * perp1 + MathF.Sin(a0) * perp2);
+            var base1 = headBase + headRadius * (MathF.Cos(a1) * perp1 + MathF.Sin(a1) * perp2);
+            cursor = AddTriangle(cursor, tip, base0, base1, color);
+        }
+
+        // Shaft from center to the cone's base.
+        cursor = AddRibbon(cursor, _center, headBase, camera, color, thicknessPx);
         return cursor;
+    }
+
+    private int AddRing(int cursor, Handle handle, Vector3 axis, Camera3D camera)
+    {
+        var color = HandleColor(handle);
+        var thicknessPx = HandleThickness(handle);
+        var (base1, base2) = RingBasis(axis);
+
+        for (var i = 0; i < RingSegments; i++)
+        {
+            var a0 = 2 * MathF.PI * i / RingSegments;
+            var a1 = 2 * MathF.PI * (i + 1) / RingSegments;
+            var p0 = _center + _ringRadius * (MathF.Cos(a0) * base1 + MathF.Sin(a0) * base2);
+            var p1 = _center + _ringRadius * (MathF.Cos(a1) * base1 + MathF.Sin(a1) * base2);
+            cursor = AddRibbon(cursor, p0, p1, camera, color, thicknessPx, extendBoth: true);
+        }
+        return cursor;
+    }
+
+    /// <summary>
+    ///     Screen-space thick line: a camera-facing quad around the segment.
+    ///     <paramref name="extendBoth" /> pads both ends by the half width so
+    ///     joined segments form seamless rings.
+    /// </summary>
+    private int AddRibbon(
+        int cursor,
+        Vector3 from,
+        Vector3 to,
+        Camera3D camera,
+        Color color,
+        float thicknessPx,
+        bool extendBoth = false
+    )
+    {
+        var direction = to - from;
+        var length = direction.Length();
+        if (length < 1e-6f)
+            return cursor;
+
+        direction /= length;
+        var mid = (from + to) * 0.5f;
+        var midDistance = Vector3.Distance(camera.Position, mid);
+        var halfWidth = 0.5f * midDistance * thicknessPx / _focalPixels;
+
+        // Side vector: perpendicular to the segment, projected toward the camera.
+        var side = Vector3.Cross(direction, mid - camera.Position);
+        var sideLength = side.Length();
+        side = sideLength > 1e-6f ? side / sideLength : Perpendicular(direction);
+        side *= halfWidth;
+
+        if (extendBoth)
+        {
+            from -= direction * halfWidth;
+            to += direction * halfWidth;
+        }
+
+        cursor = AddTriangle(cursor, from - side, from + side, to + side, color);
+        cursor = AddTriangle(cursor, from - side, to + side, to - side, color);
+        return cursor;
+    }
+
+    private int AddTriangle(int cursor, Vector3 a, Vector3 b, Vector3 c, Color color)
+    {
+        _vertices[cursor++] = new VertexPositionColor(a, color);
+        _vertices[cursor++] = new VertexPositionColor(b, color);
+        _vertices[cursor++] = new VertexPositionColor(c, color);
+        return cursor;
+    }
+
+    /// <summary>Any unit vector perpendicular to <paramref name="direction" /> (degenerate-case fallback).</summary>
+    private static Vector3 Perpendicular(Vector3 direction)
+    {
+        var reference = MathF.Abs(direction.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY;
+        return Vector3.Normalize(Vector3.Cross(direction, reference));
     }
 
     private Color HandleColor(Handle handle)
     {
         var baseColor = handle switch
         {
-            Handle.ArrowX or Handle.RingX => new Color(235, 80, 80),
-            Handle.ArrowY or Handle.RingY => new Color(100, 210, 100),
-            Handle.ArrowZ or Handle.RingZ => new Color(90, 140, 240),
+            Handle.ArrowX or Handle.RingX => new Color(230, 75, 75),
+            Handle.ArrowY or Handle.RingY => new Color(95, 200, 95),
+            Handle.ArrowZ or Handle.RingZ => new Color(85, 135, 240),
+            Handle.CenterScale => new Color(215, 215, 225),
             _ => Color.White,
         };
 
         if (handle == _active)
             return Color.White;
         if (handle == _hover)
-            return Color.Lerp(baseColor, Color.White, 0.5f);
+            return Color.Lerp(baseColor, Color.White, 0.4f);
         return baseColor;
     }
+
+    private float HandleThickness(Handle handle) =>
+        handle == _active ? ShaftThicknessPx * ActiveThicknessMultiplier : ShaftThicknessPx;
 
     // ------------------------------------------------------------------ utils
 
@@ -489,7 +643,9 @@ public sealed class SceneGizmo : IDisposable
         return angle;
     }
 
-    private static Vector3 ToXna(System.Numerics.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
+    private static Vector3 ToXna(System.Numerics.Vector3 vector) =>
+        new(vector.X, vector.Y, vector.Z);
 
-    private static System.Numerics.Vector3 ToSystem(Vector3 vector) => new(vector.X, vector.Y, vector.Z);
+    private static System.Numerics.Vector3 ToSystem(Vector3 vector) =>
+        new(vector.X, vector.Y, vector.Z);
 }

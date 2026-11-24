@@ -37,9 +37,9 @@ public static class InputBindings
         { (Keys.Down, InputEventType.Released), (byte)ActionTypes.DecreaseZ },
         { (Keys.I, InputEventType.Released), (byte)ActionTypes.IncreaseScale },
         { (Keys.K, InputEventType.Released), (byte)ActionTypes.DecreaseScale },
-        { (Keys.G, InputEventType.Released), (byte)ActionTypes.SelectTranslation },
-        { (Keys.X, InputEventType.Released), (byte)ActionTypes.SelectRotation },
-        { (Keys.S, InputEventType.Released), (byte)ActionTypes.SelectScale },
+        { (Keys.D1, InputEventType.Released), (byte)ActionTypes.SelectTranslation },
+        { (Keys.D2, InputEventType.Released), (byte)ActionTypes.SelectRotation },
+        { (Keys.D3, InputEventType.Released), (byte)ActionTypes.SelectScale },
         {
             (Keys.RightControl, InputEventType.Released),
             (byte)ActionTypes.SwitchTransformationState
