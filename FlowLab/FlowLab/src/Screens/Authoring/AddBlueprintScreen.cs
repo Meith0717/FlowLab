@@ -29,114 +29,121 @@ public class AddBlueprintScreen(GameServiceContainer appServices, Scene scene)
         _screenManager.EffectEnabled = true;
 
         var contentProvider = appServices.GetService<ContentProvider>();
-        var defaultFont = contentProvider.Get<SpriteFont>("defaultFont");
+        var font = contentProvider.Get<SpriteFont>("defaultFont");
         var leftArrow = contentProvider.Get<Texture2D>("arrowL");
         var rightArrow = contentProvider.Get<Texture2D>("arrowR");
-        var buttonTexture = contentProvider.Get<Texture2D>("button");
 
-        var layer = new UiContainer()
-        {
-            Color = new Color(50, 50, 75),
-            Width = 400,
-            Height = 450,
-            Align = Align.Center,
-        };
-        UiRoot.Add(layer);
+        // Dim the scene behind the dialog.
+        Root.BackgroundColor = new Color(0, 0, 0, 120);
 
-        //---------------------------------------------------------------------------------------------------------Title
-        var title1 = new UiText(defaultFont, "Add Blueprint")
+        var dialog = new UiContainer
         {
-            Scale = .3f,
-            Color = Color.White,
-            Align = Align.NW,
-            HSpace = 15,
-            VSpace = 15,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+            Width = 560,
+            Height = 360,
+            BackgroundColor = new Color(50, 50, 75),
         };
-        layer.Add(title1);
+        Root.Add(dialog);
 
-        //----------------------------------------------------------------------------------------------------------ParticleType
-        var typeText = new UiText(defaultFont, "Particle Type:")
-        {
-            Y = 75,
-            RelX = 0,
-            Scale = .15f,
-            HSpace = 15,
-            Color = Color.White,
-        };
-        layer.Add(typeText);
+        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .04f };
+        dialog.Add(content);
+
+        content.Add(
+            new UiText(font, "Add Blueprint")
+            {
+                LayoutWeight = .16f,
+                AlignH = UiAlign.Center,
+                AlignV = UiAlign.Center,
+                Scale = .3f,
+                Color = Color.White,
+            }
+        );
 
         var particleTypeSelector = new UiVariableSelector<ParticleType>(
             leftArrow,
             rightArrow,
-            defaultFont,
+            font,
             Enum.GetValues<ParticleType>()
         )
         {
-            Y = 75,
-            RelX = .4f,
-            RelWidth = .6f,
-            HSpace = 15,
-            TextScale = .15f,
-            ButtonScale = .9f,
-            TextColor = Color.White,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Stretch,
+            ArrowScale = .9f,
+            LabelScale = .15f,
+            LabelColor = Color.White,
         };
-        layer.Add(particleTypeSelector);
-
-        var meshText = new UiText(defaultFont, "Mesh:")
-        {
-            Y = 120,
-            RelX = 0,
-            Scale = .15f,
-            HSpace = 15,
-            Color = Color.White,
-        };
-        layer.Add(meshText);
+        content.Add(Row(font, "Particle Type:", particleTypeSelector));
 
         var meshSelector = new UiVariableSelector<string>(
             leftArrow,
             rightArrow,
-            defaultFont,
+            font,
             [.. _meshManager.LoadedMeshes]
         )
         {
-            Y = 120,
-            RelX = .4f,
-            RelWidth = .6f,
-            HSpace = 15,
-            TextScale = .15f,
-            ButtonScale = .9f,
-            TextColor = Color.White,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Stretch,
+            ArrowScale = .9f,
+            LabelScale = .15f,
+            LabelColor = Color.White,
         };
-        layer.Add(meshSelector);
+        content.Add(Row(font, "Mesh:", meshSelector));
 
-        var cancelButton = new UiButton.Text()
-        {
-            UiText = new UiText(defaultFont, "Cancel") { Scale = .15f, Align = Align.Center },
-            Align = Align.SW,
-            HSpace = 15,
-            VSpace = 15,
-            OnClickAction = _screenManager.PopScreen,
-        };
-        layer.Add(cancelButton);
+        content.Add(new UiContainer { LayoutWeight = 1f }); // spacer pushes the buttons to the bottom
 
-        var addButton = new UiButton.Text()
+        var buttons = new UiHBox { LayoutWeight = .18f, Gap = .05f };
+        content.Add(buttons);
+
+        var cancelButton = new UiButton(null, font, "Cancel")
         {
-            UiText = new UiText(defaultFont, "Add") { Scale = .15f, Align = Align.Center },
-            Align = Align.SE,
-            HSpace = 15,
-            VSpace = 15,
-            OnClickAction = () =>
-            {
-                var meshId = meshSelector.Value;
-                _sceneEditor.AddBlueprint(meshId, particleTypeSelector.Value);
-                _screenManager.PopScreen();
-            },
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
         };
-        layer.Add(addButton);
+        cancelButton.Clicked += _ => _screenManager.PopScreen();
+        buttons.Add(cancelButton);
+
+        var addButton = new UiButton(null, font, "Add")
+        {
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
+        };
+        addButton.Clicked += _ =>
+        {
+            _sceneEditor.AddBlueprint(meshSelector.Value, particleTypeSelector.Value);
+            _screenManager.PopScreen();
+        };
+        buttons.Add(addButton);
     }
 
     public override void Dispose()
     {
         _screenManager.EffectEnabled = false;
+        base.Dispose();
+    }
+
+    /// <summary>Row with a left-aligned label taking a third of the width and the control filling the rest.</summary>
+    private static UiHBox Row(SpriteFont font, string label, UiElement control)
+    {
+        var row = new UiHBox { LayoutWeight = .16f, Gap = .04f };
+        row.Add(
+            new UiText(font, label)
+            {
+                LayoutWeight = 1f,
+                AlignH = UiAlign.Start,
+                AlignV = UiAlign.Center,
+                Scale = .15f,
+                Color = Color.White,
+            }
+        );
+        control.LayoutWeight = 2f;
+        row.Add(control);
+        return row;
     }
 }

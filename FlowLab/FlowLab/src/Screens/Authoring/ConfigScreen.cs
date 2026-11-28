@@ -4,6 +4,7 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
+using FlowLab.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
@@ -20,43 +21,84 @@ public class ConfigScreen(GameServiceContainer appServices) : UiScreen(appServic
 
     public override void Initialize()
     {
-        UiRoot.Color = new Color(0, 0, 0, 100);
+        // Dim the menu behind the dialog.
+        Root.BackgroundColor = new Color(0, 0, 0, 120);
 
-        var layer = new UiContainer
+        var font = _contentProvider.Get<SpriteFont>("defaultFont");
+
+        var dialog = new UiContainer
         {
-            Height = 800,
-            Width = 500,
-            Align = Align.Center,
-            Color = new Color(50, 50, 75),
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+            Width = 520,
+            Height = 300,
+            BackgroundColor = new Color(50, 50, 75),
         };
-        UiRoot.Add(layer);
+        Root.Add(dialog);
 
-        var buttonTexture = _contentProvider.Get<Texture2D>("button");
-        var defaultFont = _contentProvider.Get<SpriteFont>("defaultFont");
-        var cancelButton = new UiButton.Sprite(buttonTexture)
-        {
-            Align = Align.SW,
-            HSpace = 20,
-            VSpace = 20,
-            UiText = new UiText(defaultFont, "Cancel") { Align = Align.Center, Scale = 0.2f },
-            Scale = .66f,
-            OnClickAction = _screenManager.PopScreen,
-        };
-        layer.Add(cancelButton);
+        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .05f };
+        dialog.Add(content);
 
-        var startButton = new UiButton.Sprite(buttonTexture)
-        {
-            Align = Align.SE,
-            HSpace = 20,
-            VSpace = 20,
-            UiText = new UiText(defaultFont, "Start") { Align = Align.Center, Scale = 0.2f },
-            Scale = .66f,
-            OnClickAction = () =>
+        content.Add(
+            new UiText(font, "New Scene")
             {
-                _screenManager.PopScreen();
-                _screenManager.AddScreen(new SceneScreen(_appServices));
-            },
+                LayoutWeight = .22f,
+                AlignH = UiAlign.Center,
+                AlignV = UiAlign.Center,
+                Scale = .3f,
+                Color = Color.White,
+            }
+        );
+
+        var nameEntry = new UiTextEntry(font)
+        {
+            LayoutWeight = .22f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Stretch,
+            Scale = .15f,
+            TextColor = Color.WhiteSmoke,
+            Placeholder = "Scene name...",
+            Padding = 8,
         };
-        layer.Add(startButton);
+        content.Add(nameEntry);
+
+        content.Add(new UiContainer { LayoutWeight = 1f }); // spacer pushes the buttons to the bottom
+
+        var buttons = new UiHBox { LayoutWeight = .24f, Gap = .05f };
+        content.Add(buttons);
+
+        var cancelButton = new UiButton(null, font, "Cancel")
+        {
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
+        };
+        cancelButton.Clicked += _ => _screenManager.PopScreen();
+        buttons.Add(cancelButton);
+
+        var startButton = new UiButton(null, font, "Start")
+        {
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
+        };
+        startButton.Clicked += _ =>
+        {
+            var name = string.IsNullOrWhiteSpace(nameEntry.Text)
+                ? "Untitled Scene"
+                : nameEntry.Text.Trim();
+            _screenManager.PopScreen();
+            _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(name)));
+        };
+        buttons.Add(startButton);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
     }
 }

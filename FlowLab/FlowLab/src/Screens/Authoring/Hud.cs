@@ -22,8 +22,6 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly GameServiceContainer _appServices = appServices;
-    private SceneEditor SceneEditor => scene.SceneEditor;
-    private SceneBaker SceneBaker => scene.SceneBaker;
     private int _lastBakeCount;
 
     public override void Initialize()
@@ -33,7 +31,8 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
         var contentProvider = _appServices.GetService<ContentProvider>();
         var defaultFont = contentProvider.Get<SpriteFont>("defaultFont");
 
-        AddActionBar(defaultFont, contentProvider);
+        AddInspector(defaultFont);
+        AddActionBar(contentProvider);
         AddHintLine(defaultFont);
     }
 
@@ -89,152 +88,142 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
     {
         var panel = new UiContainer
         {
-            Width = 240,
-            Height = 240,
-            Align = Align.E,
-            HSpace = 10,
-            Color = new Color(30, 30, 55),
+            RelX = .76f,
+            RelY = .04f,
+            RelWidth = .22f,
+            RelHeight = .36f,
+            BackgroundColor = new Color(30, 30, 55, 220),
         };
-        UiRoot.Add(panel);
+        Root.Add(panel);
 
-        var title = new UiText(font, "Inspector")
-        {
-            Scale = .15f,
-            Align = Align.NW,
-            HSpace = 15,
-            VSpace = 15,
-            Color = Color.White,
-        };
-        panel.Add(title);
+        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .02f };
+        panel.Add(content);
+
+        content.Add(
+            new UiText(font, "Inspector")
+            {
+                LayoutWeight = .18f,
+                AlignH = UiAlign.Start,
+                AlignV = UiAlign.Center,
+                Scale = .15f,
+                Color = Color.White,
+            }
+        );
 
         AddReadout(
-            panel,
+            content,
             font,
-            45,
             () =>
                 SelectedBlueprint() is { } b
                     ? $"Translation  {VectorText(b.Translation)}"
                     : "Translation  -"
         );
         AddReadout(
-            panel,
+            content,
             font,
-            70,
             () =>
                 SelectedBlueprint() is { } b
                     ? $"Rotation     {VectorText(b.Rotation)}"
                     : "Rotation     -"
         );
         AddReadout(
-            panel,
+            content,
             font,
-            95,
             () =>
                 SelectedBlueprint() is { } b
                     ? $"Scale        {VectorText(b.Scale)}"
                     : "Scale        -"
         );
         AddReadout(
-            panel,
+            content,
             font,
-            125,
             () => SelectedBlueprint() is { } b ? $"Type         {b.ParticleType}" : "Type         -"
         );
         AddReadout(
-            panel,
+            content,
             font,
-            150,
             () =>
                 SelectedBlueprint() is { } b
                     ? $"RestDensity  {b.RestDensity:0.##}"
                     : "RestDensity  -"
         );
 
-        var cycleTypeButton = new UiButton.Text()
+        var cycleTypeButton = new UiButton(null, font, "Cycle type")
         {
-            UiText = new UiText(font, "Cycle type") { Scale = .15f, Align = Align.Center },
-            Align = Align.SW,
-            HSpace = 15,
-            VSpace = 15,
-            OnClickAction = scene.SceneEditor.CycleSelectedParticleType,
+            LayoutWeight = .22f,
+            AlignH = UiAlign.Start,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.White,
         };
-        panel.Add(cycleTypeButton);
+        cycleTypeButton.Clicked += _ => scene.SceneEditor.CycleSelectedParticleType();
+        content.Add(cycleTypeButton);
     }
 
-    private static void AddReadout(UiContainer panel, SpriteFont font, int y, Func<string> provider)
+    private static void AddReadout(UiVBox content, SpriteFont font, Func<string> provider)
     {
-        var readout = new UiText(font)
-        {
-            Y = y,
-            Scale = .13f,
-            Align = Align.NW,
-            HSpace = 15,
-            Color = Color.White,
-        };
-        readout.TextProvider = provider;
-        panel.Add(readout);
-    }
-
-    private void AddActionBar(SpriteFont font, ContentProvider contentProvider)
-    {
-        var bar = new UiContainer
-        {
-            Align = Align.S,
-            RelWidth = .9f,
-            Height = 45,
-            VSpace = 45,
-        };
-        UiRoot.Add(bar);
-
-        var row = new UiHBox()
-        {
-            RelWidth = 1,
-            RelHeight = 1,
-            Gap = 0.02f,
-        };
-
-        var addButton = contentProvider.Get<Texture2D>("add");
-        var minusButton = contentProvider.Get<Texture2D>("minus");
-        var arrowLButton = contentProvider.Get<Texture2D>("arrowL");
-        var arrowRButton = contentProvider.Get<Texture2D>("arrowR");
-        var buildButton = contentProvider.Get<Texture2D>("build");
-        var eraseButton = contentProvider.Get<Texture2D>("eraser");
-
-        row.Add(
-            new UiButton.Sprite(addButton)
+        content.Add(
+            new UiText(font)
             {
-                OnClickAction = () =>
-                    _screenManager.AddScreen(new AddBlueprintScreen(_appServices, scene)),
+                LayoutWeight = 1f,
+                AlignH = UiAlign.Start,
+                AlignV = UiAlign.Center,
+                Scale = .13f,
+                Color = Color.White,
+                TextProvider = provider,
             }
         );
-        row.Add(
-            new UiButton.Sprite(minusButton) { OnClickAction = scene.SceneEditor.RemoveSelected }
-        );
-        row.Add(
-            new UiButton.Sprite(arrowLButton) { OnClickAction = scene.SceneEditor.PrevSelection }
-        );
-        row.Add(
-            new UiButton.Sprite(arrowRButton) { OnClickAction = scene.SceneEditor.NextSelection }
-        );
-        row.Add(
-            new UiButton.Sprite(buildButton) { OnClickAction = () => _lastBakeCount = scene.Bake() }
-        );
-        row.Add(new UiButton.Sprite(eraseButton) { OnClickAction = scene.ClearBake });
+    }
 
-        bar.Add(row);
+    private void AddActionBar(ContentProvider contentProvider)
+    {
+        var bar = new UiHBox
+        {
+            RelX = .03f,
+            RelY = .9f,
+            RelWidth = .94f,
+            RelHeight = .08f,
+            Gap = .02f,
+        };
+        Root.Add(bar);
+
+        bar.Add(
+            IconButton(
+                contentProvider.Get<Texture2D>("add"),
+                () => _screenManager.AddScreen(new AddBlueprintScreen(_appServices, scene))
+            )
+        );
+        bar.Add(IconButton(contentProvider.Get<Texture2D>("minus"), scene.SceneEditor.RemoveSelected));
+        bar.Add(IconButton(contentProvider.Get<Texture2D>("arrowL"), scene.SceneEditor.PrevSelection));
+        bar.Add(IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection));
+        bar.Add(IconButton(contentProvider.Get<Texture2D>("build"), () => _lastBakeCount = scene.Bake()));
+        bar.Add(IconButton(contentProvider.Get<Texture2D>("eraser"), scene.ClearBake));
+    }
+
+    private static UiButton IconButton(Texture2D texture, Action onClick)
+    {
+        var button = new UiButton(texture)
+        {
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Stretch,
+        };
+        button.Clicked += _ => onClick();
+        return button;
     }
 
     private void AddHintLine(SpriteFont font)
     {
-        var hint = new UiText(font)
-        {
-            Scale = .12f,
-            Align = Align.S,
-            VSpace = 12,
-            Color = new Color(255, 255, 255, 130),
-        };
-        hint.TextProvider = () =>
-            "1/2/3 or RightCtrl: mode - Left/Right: X - PgUp/PgDn: Y - Up/Down: Z - I/K: scale - WASD/QE: camera - Esc: back";
-        UiRoot.Add(hint);
+        Root.Add(
+            new UiText(font)
+            {
+                RelY = .85f,
+                AlignH = UiAlign.Center,
+                Scale = .12f,
+                Color = new Color(255, 255, 255, 130),
+                TextProvider = () =>
+                    "1/2/3 or RightCtrl: mode - Left/Right: X - PgUp/PgDn: Y - Up/Down: Z - I/K: scale - WASD/QE: camera - Esc: back",
+            }
+        );
     }
 }
