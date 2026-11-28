@@ -6,6 +6,7 @@
 
 using System;
 using FlowLab.Effects;
+using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
 using FlowLab.Screens;
 using Microsoft.Xna.Framework;
@@ -29,6 +30,7 @@ public class FlowLab : Game
         {
             PathService = new PathService("FlowLab", Environment.SpecialFolder.MyDocuments),
         };
+
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
@@ -37,6 +39,8 @@ public class FlowLab : Game
     {
         var pathService = _appHost.PathService;
         pathService.RegisterPath(AppPaths.Models, "Models");
+
+        Services.AddService(new MeshManager(_appHost.PathService.GetPath(AppPaths.Models)));
 
         var inputHandler = _appHost.InputHandler;
         inputHandler

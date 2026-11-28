@@ -8,7 +8,6 @@
 using System;
 using System.Numerics;
 using FlowLab.Core;
-using FlowLab.Geometry.Meshes;
 using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Authoring;
@@ -39,9 +38,9 @@ public class SceneEditor(SceneData data)
     public TransformationMode Mode { get; private set; } = TransformationMode.Translation;
     public int SelectedIndex { get; private set; }
 
-    public MeshRecipe AddBlueprint(string meshId, Mesh mesh, ParticleType type)
+    public MeshRecipe AddBlueprint(string meshId, ParticleType type)
     {
-        var meshRecipe = new MeshRecipe(mesh) { ParticleType = type };
+        var meshRecipe = new MeshRecipe(meshId) { ParticleType = type };
         data.AddRecipe(meshRecipe);
         SelectedIndex = data.RecipesCount - 1;
         return meshRecipe;

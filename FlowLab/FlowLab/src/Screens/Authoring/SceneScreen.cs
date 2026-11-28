@@ -4,17 +4,14 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
 using FlowLab.Authoring;
 using FlowLab.Core.Configs;
-using FlowLab.Geometry;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
 using FlowLab.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
-using MonoKit.App.Core.IO;
 using MonoKit.App.Input;
 using MonoKit.App.Screens;
 using MonoKit.Game;
@@ -28,40 +25,38 @@ public class SceneScreen : GameScreen
 
     private readonly Scene _scene;
     private readonly GameServiceContainer _services;
+    private readonly ScreenManager _screenManager;
 
     public SceneScreen(GameServiceContainer services)
         : base(services, RuntimeDimension.ThreeD)
     {
         var graphics = services.GetService<GraphicsDevice>();
-        var pathService = services.GetService<PathService>();
         var contentProvider = services.GetService<ContentProvider>();
-        
-        _scene = new Scene(graphics, Host.World, Config, new SceneData("Test Scene"));
+        var meshManager = services.GetService<MeshManager>();
+        meshManager.LoadContent();
+
+        _scene = new Scene(graphics, Host.World, Config, meshManager, new SceneData("Test Scene"));
+        _screenManager = services.GetService<ScreenManager>();
         _services = services;
-        
+
         var world = Host.World;
         var camera3D = Host.Camera3D!;
         var particleShader = contentProvider.Get<Effect>("ParticleShader");
         world.AddSystem(new ParticleRenderingSystem(camera3D, graphics, particleShader));
         camera3D.AddBehaviour(new ZoomByMouse(1));
         camera3D.AddBehaviour(new MoveByMouse());
-
-        var geometryModule = new MeshManager(pathService.GetPath(AppPaths.Models)).LoadContent();
-        Host.Services.AddService(geometryModule);
-        Host.Services.AddService(_scene);
     }
 
     public override void Initialize()
     {
         base.Initialize();
-        var screenManager = _services.GetService<ScreenManager>();
-        screenManager.AddScreen(new Hud(_services, Host.Services));
+        _screenManager.AddScreen(new Hud(_services, _scene));
     }
 
     public override void Update(double elapsedMs, InputHandler inputHandler, float uiScale)
     {
         if (inputHandler.HasAction((byte)ActionTypes.Escape))
-            _services.GetService<ScreenManager>().PopScreenAndAbove(this);
+            _screenManager.PopScreenAndAbove(this);
 
         base.Update(elapsedMs, inputHandler, uiScale);
         _scene.Update(Host.Camera3D!);

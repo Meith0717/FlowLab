@@ -56,4 +56,10 @@ public sealed class MeshManager(string modelDirectoryPath)
         _meshes.TryGetValue(id, out var mesh)
             ? mesh
             : throw new ArgumentException($"Mesh with id:{id} does not exist");
+
+    public bool TryGet(string id, out Mesh mesh)
+    {
+        mesh = _meshes.TryGetValue(id, out var value) ? value : null!;
+        return mesh != null;
+    }
 }

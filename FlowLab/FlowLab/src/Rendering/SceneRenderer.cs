@@ -14,17 +14,22 @@ using MonoKit.Game.Camera;
 
 namespace FlowLab.Rendering;
 
-public class SceneRenderer(GraphicsDevice graphics) : IDisposable
+public class SceneRenderer(GraphicsDevice graphics, MeshManager meshManager) : IDisposable
 {
-    private readonly Dictionary<Mesh, GpuMesh> _meshes = [];
+    private readonly Dictionary<string, GpuMesh> _meshes = [];
     private readonly BasicEffect _effect = new(graphics);
 
     public void Update(SceneData data)
     {
         for (var i = 0; i < data.RecipesCount; i++)
         {
-            var blueprint = data.Recipes[i];
-            AddMesh(blueprint.Mesh);
+            var recipe = data.Recipes[i];
+            if (_meshes.ContainsKey(recipe.MeshId))
+                continue;
+            if (!meshManager.TryGet(recipe.MeshId, out var mesh))
+                continue; // mesh no longer resolvable; skip gracefully
+
+            _meshes.Add(recipe.MeshId, new GpuMesh(graphics, mesh));
         }
     }
 
@@ -32,17 +37,17 @@ public class SceneRenderer(GraphicsDevice graphics) : IDisposable
     {
         for (var i = 0; i < data.RecipesCount; i++)
         {
-            var blueprint = data.Recipes[i];
-            if (!_meshes.TryGetValue(blueprint.Mesh, out var gpuMesh))
+            var recipe = data.Recipes[i];
+            if (!_meshes.TryGetValue(recipe.MeshId, out var gpuMesh))
                 continue;
 
-            _effect.World = blueprint.ComposeMatrix();
+            _effect.World = recipe.ComposeMatrix();
             _effect.View = camera.View;
             _effect.Projection = camera.Projection;
             _effect.DiffuseColor =
                 i == editor.SelectedIndex
                     ? Color.Red.ToVector3()
-                    : ParticleStyles.ColorOf(blueprint.ParticleType).ToVector3();
+                    : ParticleStyles.ColorOf(recipe.ParticleType).ToVector3();
 
             gpuMesh.Draw(graphics, _effect);
         }
@@ -55,14 +60,6 @@ public class SceneRenderer(GraphicsDevice graphics) : IDisposable
         _meshes.Clear();
         _effect.Dispose();
         GC.SuppressFinalize(this);
-    }
-
-    private void AddMesh(Mesh mesh)
-    {
-        if (_meshes.ContainsKey(mesh))
-            return;
-
-        _meshes.Add(mesh, new GpuMesh(graphics, mesh));
     }
 }
 

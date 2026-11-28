@@ -5,7 +5,6 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using System.Numerics;
 using FlowLab.Authoring;
 using FlowLab.Input;
 using Microsoft.Xna.Framework;
@@ -19,14 +18,12 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Screens.Authoring;
 
-public class Hud(GameServiceContainer appServices, RuntimeContainer gameServices)
-    : UiScreen(appServices, true, true)
+public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appServices, true, true)
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly GameServiceContainer _appServices = appServices;
-    private readonly Scene _scene = gameServices.Get<Scene>();
-    private SceneEditor SceneEditor => _scene.SceneEditor;
-    private SceneBaker SceneBaker => _scene.SceneBaker;
+    private SceneEditor SceneEditor => scene.SceneEditor;
+    private SceneBaker SceneBaker => scene.SceneBaker;
     private int _lastBakeCount;
 
     public override void Initialize()
@@ -49,31 +46,31 @@ public class Hud(GameServiceContainer appServices, RuntimeContainer gameServices
         base.Update(elapsedMilliseconds, inputHandler, uiScale);
 
         if (inputHandler.HasAction((byte)ActionTypes.SelectTranslation))
-            _scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Translation);
+            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Translation);
         if (inputHandler.HasAction((byte)ActionTypes.SelectRotation))
-            _scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Rotation);
+            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Rotation);
         if (inputHandler.HasAction((byte)ActionTypes.SelectScale))
-            _scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Scale);
+            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Scale);
         if (inputHandler.HasAction((byte)ActionTypes.SwitchTransformationState))
-            _scene.SceneEditor.CycleTransformationMode();
+            scene.SceneEditor.CycleTransformationMode();
 
         if (inputHandler.HasAction((byte)ActionTypes.IncreaseX))
-            _scene.SceneEditor.Move(SceneEditor.Axis.X, 1);
+            scene.SceneEditor.Move(SceneEditor.Axis.X, 1);
         if (inputHandler.HasAction((byte)ActionTypes.DecreaseX))
-            _scene.SceneEditor.Move(SceneEditor.Axis.X, -1);
+            scene.SceneEditor.Move(SceneEditor.Axis.X, -1);
         if (inputHandler.HasAction((byte)ActionTypes.IncreaseY))
-            _scene.SceneEditor.Move(SceneEditor.Axis.Y, 1);
+            scene.SceneEditor.Move(SceneEditor.Axis.Y, 1);
         if (inputHandler.HasAction((byte)ActionTypes.DecreaseY))
-            _scene.SceneEditor.Move(SceneEditor.Axis.Y, -1);
+            scene.SceneEditor.Move(SceneEditor.Axis.Y, -1);
         if (inputHandler.HasAction((byte)ActionTypes.IncreaseZ))
-            _scene.SceneEditor.Move(SceneEditor.Axis.Z, 1);
+            scene.SceneEditor.Move(SceneEditor.Axis.Z, 1);
         if (inputHandler.HasAction((byte)ActionTypes.DecreaseZ))
-            _scene.SceneEditor.Move(SceneEditor.Axis.Z, -1);
+            scene.SceneEditor.Move(SceneEditor.Axis.Z, -1);
 
         if (inputHandler.HasAction((byte)ActionTypes.IncreaseScale))
-            _scene.SceneEditor.ScaleUniform(1);
+            scene.SceneEditor.ScaleUniform(1);
         if (inputHandler.HasAction((byte)ActionTypes.DecreaseScale))
-            _scene.SceneEditor.ScaleUniform(-1);
+            scene.SceneEditor.ScaleUniform(-1);
     }
 
     public override void Dispose()
@@ -83,7 +80,7 @@ public class Hud(GameServiceContainer appServices, RuntimeContainer gameServices
     }
 
     private MeshRecipe SelectedBlueprint() =>
-        _scene.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
+        scene.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
 
     private static string VectorText(Vector3 vector) =>
         $"({vector.X:0.#}, {vector.Y:0.#}, {vector.Z:0.#})";
@@ -159,7 +156,7 @@ public class Hud(GameServiceContainer appServices, RuntimeContainer gameServices
             Align = Align.SW,
             HSpace = 15,
             VSpace = 15,
-            OnClickAction = _scene.SceneEditor.CycleSelectedParticleType,
+            OnClickAction = scene.SceneEditor.CycleSelectedParticleType,
         };
         panel.Add(cycleTypeButton);
     }
@@ -207,19 +204,22 @@ public class Hud(GameServiceContainer appServices, RuntimeContainer gameServices
             new UiButton.Sprite(addButton)
             {
                 OnClickAction = () =>
-                    _screenManager.AddScreen(new AddBlueprintScreen(_appServices, gameServices)),
+                    _screenManager.AddScreen(new AddBlueprintScreen(_appServices, scene)),
             }
         );
-        row.Add(new UiButton.Sprite(minusButton) { OnClickAction = _scene.SceneEditor.RemoveSelected });
-        row.Add(new UiButton.Sprite(arrowLButton) { OnClickAction = _scene.SceneEditor.PrevSelection });
-        row.Add(new UiButton.Sprite(arrowRButton) { OnClickAction = _scene.SceneEditor.NextSelection });
         row.Add(
-            new UiButton.Sprite(buildButton)
-            {
-                OnClickAction = () => _lastBakeCount = _scene.Bake(),
-            }
+            new UiButton.Sprite(minusButton) { OnClickAction = scene.SceneEditor.RemoveSelected }
         );
-        row.Add(new UiButton.Sprite(eraseButton) { OnClickAction = _scene.ClearBake });
+        row.Add(
+            new UiButton.Sprite(arrowLButton) { OnClickAction = scene.SceneEditor.PrevSelection }
+        );
+        row.Add(
+            new UiButton.Sprite(arrowRButton) { OnClickAction = scene.SceneEditor.NextSelection }
+        );
+        row.Add(
+            new UiButton.Sprite(buildButton) { OnClickAction = () => _lastBakeCount = scene.Bake() }
+        );
+        row.Add(new UiButton.Sprite(eraseButton) { OnClickAction = scene.ClearBake });
 
         bar.Add(row);
     }

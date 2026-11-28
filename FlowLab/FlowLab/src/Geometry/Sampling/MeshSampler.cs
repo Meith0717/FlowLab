@@ -6,7 +6,6 @@
 
 using System.Collections.Generic;
 using System.Numerics;
-using FlowLab.Core.Configs;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Geometry.Primitives;
 

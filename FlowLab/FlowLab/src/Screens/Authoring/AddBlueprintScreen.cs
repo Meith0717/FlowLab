@@ -5,10 +5,8 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using System.Linq;
 using FlowLab.Authoring;
 using FlowLab.Core;
-using FlowLab.Geometry;
 using FlowLab.Geometry.Meshes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,12 +17,12 @@ using MonoKit.Game.Gameplay;
 
 namespace FlowLab.Screens.Authoring;
 
-public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContainer gameServices)
+public class AddBlueprintScreen(GameServiceContainer appServices, Scene scene)
     : UiScreen(appServices, false, true)
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
-    private readonly MeshManager _meshManager = gameServices.Get<MeshManager>();
-    private readonly SceneEditor _sceneEditor = gameServices.Get<Scene>().SceneEditor;
+    private readonly MeshManager _meshManager = appServices.GetService<MeshManager>();
+    private readonly SceneEditor _sceneEditor = scene.SceneEditor;
 
     public override void Initialize()
     {
@@ -130,11 +128,7 @@ public class AddBlueprintScreen(GameServiceContainer appServices, RuntimeContain
             OnClickAction = () =>
             {
                 var meshId = meshSelector.Value;
-                _sceneEditor.AddBlueprint(
-                    meshId,
-                    _meshManager.Get(meshId),
-                    particleTypeSelector.Value
-                );
+                _sceneEditor.AddBlueprint(meshId, particleTypeSelector.Value);
                 _screenManager.PopScreen();
             },
         };

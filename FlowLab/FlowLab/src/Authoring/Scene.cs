@@ -6,6 +6,7 @@
 
 using System;
 using FlowLab.Core.Configs;
+using FlowLab.Geometry.Meshes;
 using FlowLab.Rendering;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.Game.ArchetypeEcs;
@@ -13,14 +14,19 @@ using MonoKit.Game.Camera;
 
 namespace FlowLab.Authoring;
 
-public class Scene(GraphicsDevice graphics, World world, SimConfig config, SceneData data)
-    : IDisposable
+public class Scene(
+    GraphicsDevice graphics,
+    World world,
+    SimConfig config,
+    MeshManager meshManager,
+    SceneData data
+) : IDisposable
 {
     public readonly SceneData Data = data;
     public readonly SimConfig Config = config;
     public readonly SceneEditor SceneEditor = new(data);
-    public readonly SceneBaker SceneBaker = new();
-    private readonly SceneRenderer _sceneRenderer = new(graphics);
+    public readonly SceneBaker SceneBaker = new(meshManager);
+    private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
 
     public int Bake() => SceneBaker.Bake(world, Data, Config.MaxParticleSize);

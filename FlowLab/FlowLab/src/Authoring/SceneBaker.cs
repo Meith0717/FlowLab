@@ -7,7 +7,7 @@
 using System.Collections.Generic;
 using FlowLab.Components;
 using FlowLab.Core;
-using FlowLab.Core.Configs;
+using FlowLab.Geometry.Meshes;
 using FlowLab.Geometry.Sampling;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.ArchetypeEcs.Entities;
@@ -15,7 +15,7 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Authoring;
 
-public class SceneBaker
+public class SceneBaker(MeshManager meshManager)
 {
     private readonly List<Entity> _bakedEntities = [];
 
@@ -35,7 +35,7 @@ public class SceneBaker
 
         foreach (var recipe in data.Recipes)
         {
-            var positions = SampleBlueprint(recipe, particleSize);
+            var positions = SampleBlueprint(recipe, particleSize, meshManager);
             foreach (var position in positions)
             {
                 var entity = factory.Spawn(
@@ -53,10 +53,17 @@ public class SceneBaker
         return count;
     }
 
-    private static Vector3[] SampleBlueprint(MeshRecipe meshRecipe, float particleSize)
+    private static Vector3[] SampleBlueprint(
+        MeshRecipe meshRecipe,
+        float particleSize,
+        MeshManager meshManager
+    )
     {
+        if (!meshManager.TryGet(meshRecipe.MeshId, out var mesh))
+            return []; // mesh no longer resolvable; nothing to sample
+
         var sampler = new MeshSampler(particleSize).SetModelAndInitializeSampler(
-            meshRecipe.Mesh,
+            mesh,
             particleSize,
             meshRecipe.ComposeMatrix()
         );

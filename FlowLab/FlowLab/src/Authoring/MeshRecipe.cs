@@ -6,14 +6,13 @@
 
 using System.Numerics;
 using FlowLab.Core;
-using FlowLab.Geometry.Meshes;
 using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Authoring;
 
-public class MeshRecipe(Mesh mesh)
+public class MeshRecipe(string meshId)
 {
-    public readonly Mesh Mesh = mesh;
+    public readonly string MeshId = meshId;
 
     // Properties
     public ParticleType ParticleType;
