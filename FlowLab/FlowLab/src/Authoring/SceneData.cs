@@ -15,7 +15,7 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
     private readonly List<MeshRecipe> _meshRecipes = [];
 
     public string Name { get; } = name;
-    public DateTime CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime ModifiedAt { get; private set; } = DateTime.UtcNow;
 
     public int RecipesCount => _meshRecipes.Count;
@@ -23,6 +23,12 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
     public IReadOnlyList<MeshRecipe> Recipes => _meshRecipes;
 
     public void Touch() => ModifiedAt = DateTime.UtcNow;
+
+    internal void RestoreTimestamps(DateTime createdAt, DateTime modifiedAt)
+    {
+        CreatedAt = createdAt;
+        ModifiedAt = modifiedAt;
+    }
 
     public void AddRecipe(MeshRecipe recipe)
     {

@@ -6,6 +6,7 @@
 
 using System;
 using FlowLab.Effects;
+using FlowLab.Authoring;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
 using FlowLab.Screens;
@@ -39,8 +40,11 @@ public class FlowLab : Game
     {
         var pathService = _appHost.PathService;
         pathService.RegisterPath(AppPaths.Models, "Models");
+        pathService.RegisterPath(AppPaths.Scenes, "Scenes");
 
-        Services.AddService(new MeshManager(_appHost.PathService.GetPath(AppPaths.Models)));
+        var meshManager = new MeshManager(pathService.GetPath(AppPaths.Models)).LoadContent();
+        Services.AddService(meshManager);
+        Services.AddService(new SceneLibrary(pathService.GetPath(AppPaths.Scenes), meshManager));
 
         var inputHandler = _appHost.InputHandler;
         inputHandler
