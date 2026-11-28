@@ -11,14 +11,6 @@ using FlowLab.Geometry.Meshes;
 
 namespace FlowLab.Geometry.Shapes;
 
-public static class PreloadedShapes
-{
-    public const string Cube = "cube";
-    public const string Sphere = "sphere";
-    public const string OpenCylinder = "cylinder";
-    public const string OpenCube = "box";
-}
-
 internal static class Shapes
 {
     private const int DefaultSphereSegments = 32;

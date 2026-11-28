@@ -1,0 +1,44 @@
+// FlowLab - SceneData.cs
+// Copyright (c) 2026 Thierry Meiers
+// All rights reserved.
+// AI-assisted development using Mistral Vibe Code;
+// all output reviewed and adapted by the author.
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace FlowLab.Authoring;
+
+public class SceneData(string name) : IEnumerable<MeshRecipe>
+{
+    private readonly List<MeshRecipe> _meshRecipes = [];
+
+    public string Name { get; } = name;
+    public DateTime CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime ModifiedAt { get; private set; } = DateTime.UtcNow;
+
+    public int RecipesCount => _meshRecipes.Count;
+
+    public IReadOnlyList<MeshRecipe> Recipes => _meshRecipes;
+
+    public void Touch() => ModifiedAt = DateTime.UtcNow;
+
+    public void AddRecipe(MeshRecipe recipe)
+    {
+        _meshRecipes.Add(recipe);
+        Touch();
+    }
+
+    public bool RemoveRecipe(MeshRecipe recipe)
+    {
+        var removed = _meshRecipes.Remove(recipe);
+        if (removed)
+            Touch();
+        return removed;
+    }
+
+    public IEnumerator<MeshRecipe> GetEnumerator() => _meshRecipes.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}

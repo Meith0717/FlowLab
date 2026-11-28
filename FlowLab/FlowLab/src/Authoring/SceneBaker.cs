@@ -15,33 +15,34 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Authoring;
 
-/// <summary>
-///     Turns the edited blueprints into simulation entities: samples each
-///     blueprint's mesh in world space (boundary and fluid particles) and
-///     spawns them via the ParticleFactory. Baking again replaces the previous
-///     bake, so the scene can be edited and re-sampled freely.
-/// </summary>
-public class SceneBaker(World world, SimConfig config)
+public class SceneBaker
 {
     private readonly List<Entity> _bakedEntities = [];
 
-    public int Bake(IReadOnlyList<Blueprint> blueprints)
+    public void Clear(World world)
     {
-        Clear();
+        foreach (var entity in _bakedEntities)
+            world.DestroyEntity(entity);
+        _bakedEntities.Clear();
+    }
+
+    public int Bake(World world, SceneData data, float particleSize)
+    {
+        Clear(world);
 
         var factory = new ParticleFactory(world);
         var count = 0;
 
-        foreach (var blueprint in blueprints)
+        foreach (var recipe in data.Recipes)
         {
-            var positions = SampleBlueprint(blueprint, out var particleSize);
+            var positions = SampleBlueprint(recipe, particleSize);
             foreach (var position in positions)
             {
                 var entity = factory.Spawn(
-                    blueprint.ParticleType,
+                    recipe.ParticleType,
                     position,
                     particleSize,
-                    blueprint.RestDensity
+                    recipe.RestDensity
                 );
                 world.AddComponent(entity, new ParticleShaderData(particleSize, 0));
                 _bakedEntities.Add(entity);
@@ -52,32 +53,24 @@ public class SceneBaker(World world, SimConfig config)
         return count;
     }
 
-    private Vector3[] SampleBlueprint(Blueprint blueprint, out float particleSize)
+    private static Vector3[] SampleBlueprint(MeshRecipe meshRecipe, float particleSize)
     {
-        particleSize = config.MaxParticleSize;
-        var sampler = new MeshSampler(config).SetModelAndInitializeSampler(
-            blueprint.Mesh,
+        var sampler = new MeshSampler(particleSize).SetModelAndInitializeSampler(
+            meshRecipe.Mesh,
             particleSize,
-            blueprint.ComposeMatrix()
+            meshRecipe.ComposeMatrix()
         );
 
-        return blueprint.ParticleType switch
+        return meshRecipe.ParticleType switch
         {
             ParticleType.Fluid => sampler.SampleVolume(),
             ParticleType.StaticBoundary => sampler.SampleSurface(),
             ParticleType.DynamicBoundary => sampler.SampleSurface(true),
             _ => throw new System.ArgumentOutOfRangeException(
-                nameof(blueprint.ParticleType),
-                blueprint.ParticleType,
+                nameof(meshRecipe.ParticleType),
+                meshRecipe.ParticleType,
                 null
             ),
         };
-    }
-
-    public void Clear()
-    {
-        foreach (var entity in _bakedEntities)
-            world.DestroyEntity(entity);
-        _bakedEntities.Clear();
     }
 }

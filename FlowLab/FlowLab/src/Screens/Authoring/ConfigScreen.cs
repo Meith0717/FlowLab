@@ -54,7 +54,7 @@ public class ConfigScreen(GameServiceContainer appServices) : UiScreen(appServic
             OnClickAction = () =>
             {
                 _screenManager.PopScreen();
-                _screenManager.AddScreen(new SceneCreationScreen(_appServices));
+                _screenManager.AddScreen(new SceneScreen(_appServices));
             },
         };
         layer.Add(startButton);

@@ -43,9 +43,10 @@ public sealed class SceneGizmo : IDisposable
     private const float RingRadiusFactor = 0.8f; // relative to arrow length
     private const float HeadLengthFactor = 0.45f; // relative to arrow length
     private const float HeadRadiusFactor = 0.06f; // relative to arrow length
-    private const float CubeSizeFactor = 0.2f;    // relative to arrow length
+    private const float CubeSizeFactor = 0.2f; // relative to arrow length
     private const float ScaleDragDamping = 0.15f; // fraction of arrow length; smooths
-                                                  // center-grabs in the scale factor
+
+    // center-grabs in the scale factor
     private const float ShaftThicknessPx = 3f;
     private const float ActiveThicknessMultiplier = 1.7f;
     private const int ConeSides = 6;
@@ -57,8 +58,7 @@ public sealed class SceneGizmo : IDisposable
     // sweep matches System.Numerics' Euler
     // components (verified empirically).
 
-    private const int VertexCapacity =
-        3 * (6 + ConeSides * 3) + 3 * RingSegments * 6 + 12 * 6; // arrows, rings, cube
+    private const int VertexCapacity = 3 * (6 + ConeSides * 3) + 3 * RingSegments * 6 + 12 * 6; // arrows, rings, cube
 
     private readonly GraphicsDevice _graphics;
     private readonly DynamicVertexBuffer _vertexBuffer;
@@ -66,7 +66,7 @@ public sealed class SceneGizmo : IDisposable
     private readonly VertexPositionColor[] _vertices = new VertexPositionColor[VertexCapacity];
 
     private SceneEditor _editor;
-    private Blueprint _blueprint;
+    private MeshRecipe _meshRecipe;
     private bool _hasTarget;
     private SceneEditor.TransformationMode _mode;
     private Handle _hover = Handle.None;
@@ -77,6 +77,7 @@ public sealed class SceneGizmo : IDisposable
     private float _arrowLength;
     private float _ringRadius;
     private Vector3 _center;
+    private readonly float _snapSize;
 
     // Drag state; the dragged axis line / ring plane is frozen in world space
     // at grab time, which keeps drags stable (no feedback through the moving
@@ -91,9 +92,10 @@ public sealed class SceneGizmo : IDisposable
     private float _accumulatedAngle;
     private float _appliedAngle;
 
-    public SceneGizmo(GraphicsDevice graphics)
+    public SceneGizmo(GraphicsDevice graphics, float snapSize)
     {
         _graphics = graphics;
+        _snapSize = snapSize;
         _vertexBuffer = new DynamicVertexBuffer(
             graphics,
             typeof(VertexPositionColor),
@@ -112,7 +114,7 @@ public sealed class SceneGizmo : IDisposable
     public void Update(Camera3D camera, SceneEditor editor)
     {
         _editor = editor;
-        _hasTarget = editor.TryGetSelected(out _blueprint);
+        _hasTarget = editor.TryGetSelected(out _meshRecipe);
 
         if (!_hasTarget)
         {
@@ -125,7 +127,7 @@ public sealed class SceneGizmo : IDisposable
         if (_active == Handle.None)
             _mode = _editor.Mode;
 
-        _center = ToXna(_blueprint.Translation);
+        _center = ToXna(_meshRecipe.Translation);
         _cameraDistance = Vector3.Distance(camera.Position, _center);
         _arrowLength = ArrowLengthFactor * _cameraDistance;
         _ringRadius = RingRadiusFactor * _arrowLength;
@@ -364,7 +366,7 @@ public sealed class SceneGizmo : IDisposable
         if (_active == Handle.CenterScale)
         {
             _grabCenter = _center;
-            _grabScale = _blueprint.Scale;
+            _grabScale = _meshRecipe.Scale;
             _scalePlaneNormal = Vector3.Normalize(_center - camera.Position);
             var grabPoint = RayPlaneHit(ray, _grabCenter, _scalePlaneNormal) ?? _center;
             _grabRadialDistance = Vector3.Distance(grabPoint, _grabCenter);
@@ -372,7 +374,7 @@ public sealed class SceneGizmo : IDisposable
         }
 
         _grabCenter = _center;
-        _grabTranslation = _blueprint.Translation;
+        _grabTranslation = _meshRecipe.Translation;
         if (ClosestRayLine(ray, _grabCenter, AxisVector(HandleAxis(_active)), out var lineT))
             _grabAxisT = lineT;
     }
@@ -412,9 +414,23 @@ public sealed class SceneGizmo : IDisposable
 
         var axisDirection = AxisVector(HandleAxis(_active));
         if (ClosestRayLine(ray, _grabCenter, axisDirection, out var lineT))
-            _editor.SetTranslation(
-                _grabTranslation + ToSystem((lineT - _grabAxisT) * axisDirection)
-            );
+        {
+            var translation = _grabTranslation + ToSystem((lineT - _grabAxisT) * axisDirection);
+            _editor.SetTranslation(SnapToParticleGrid(translation));
+        }
+    }
+
+    /// <summary>Rounds a translation onto the particle-size lattice.</summary>
+    private System.Numerics.Vector3 SnapToParticleGrid(System.Numerics.Vector3 translation)
+    {
+        if (_snapSize <= 0)
+            return translation;
+
+        return new(
+            MathF.Round(translation.X / _snapSize) * _snapSize,
+            MathF.Round(translation.Y / _snapSize) * _snapSize,
+            MathF.Round(translation.Z / _snapSize) * _snapSize
+        );
     }
 
     /// <summary>Cursor-ray intersection with a plane, or null: behind the camera or parallel.</summary>
@@ -464,11 +480,9 @@ public sealed class SceneGizmo : IDisposable
         var corners = new Vector3[8];
         for (var i = 0; i < 8; i++)
         {
-            corners[i] = _center + new Vector3(
-                (i & 1) == 0 ? -s : s,
-                (i & 2) == 0 ? -s : s,
-                (i & 4) == 0 ? -s : s
-            );
+            corners[i] =
+                _center
+                + new Vector3((i & 1) == 0 ? -s : s, (i & 2) == 0 ? -s : s, (i & 4) == 0 ? -s : s);
         }
 
         // 12 edges: for each corner, connect to the corner flipped in one axis

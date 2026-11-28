@@ -1,0 +1,48 @@
+// FlowLab - Scene.cs
+// Copyright (c) 2026 Thierry Meiers
+// All rights reserved.
+// AI-assisted development using Mistral Vibe Code;
+// all output reviewed and adapted by the author.
+
+using System;
+using FlowLab.Core.Configs;
+using FlowLab.Rendering;
+using Microsoft.Xna.Framework.Graphics;
+using MonoKit.Game.ArchetypeEcs;
+using MonoKit.Game.Camera;
+
+namespace FlowLab.Authoring;
+
+public class Scene(GraphicsDevice graphics, World world, SimConfig config, SceneData data)
+    : IDisposable
+{
+    public readonly SceneData Data = data;
+    public readonly SimConfig Config = config;
+    public readonly SceneEditor SceneEditor = new(data);
+    public readonly SceneBaker SceneBaker = new();
+    private readonly SceneRenderer _sceneRenderer = new(graphics);
+    private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
+
+    public int Bake() => SceneBaker.Bake(world, Data, Config.MaxParticleSize);
+
+    public void ClearBake() => SceneBaker.Clear(world);
+
+    public void Update(Camera3D camera)
+    {
+        _sceneRenderer.Update(Data);
+        _sceneGizmo.Update(camera, SceneEditor);
+    }
+
+    public void Draw(Camera3D camera)
+    {
+        _sceneGizmo.Draw(camera);
+        _sceneRenderer.Draw(camera, Data, SceneEditor);
+    }
+
+    public void Dispose()
+    {
+        _sceneRenderer.Dispose();
+        _sceneGizmo.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

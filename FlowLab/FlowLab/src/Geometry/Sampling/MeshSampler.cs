@@ -12,11 +12,11 @@ using FlowLab.Geometry.Primitives;
 
 namespace FlowLab.Geometry.Sampling;
 
-public class MeshSampler(SimConfig config)
+public class MeshSampler(float particleSize)
 {
     private const byte VolumeFilterThreshold = 2;
 
-    private readonly TriangleHash _triangleHash = new(2 * config.MaxParticleSize);
+    private readonly TriangleHash _triangleHash = new(2 * particleSize);
     private readonly List<Triangle> _triangles = [];
     private BoundingBox _latticeBox;
     private float _samplingSize;

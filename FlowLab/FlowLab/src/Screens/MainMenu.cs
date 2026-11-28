@@ -46,15 +46,5 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             OnClickAction = () => screenManager.AddScreen(new ConfigScreen(appServices)),
         };
         UiRoot.Add(createNewSceneButton);
-
-        var testButton = new UiButton.Text
-        {
-            Align = Align.SE,
-            HSpace = 20,
-            VSpace = 20,
-            UiText = new UiText(defaultFont, "Test") { Align = Align.Center, Scale = .2f },
-            OnClickAction = () => screenManager.AddScreen(new TestScreen(appServices)),
-        };
-        UiRoot.Add(testButton);
     }
 }

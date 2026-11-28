@@ -1,4 +1,4 @@
-// FlowLab - DrawableMesh.cs
+// FlowLab - SceneRenderer.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using FlowLab.Authoring;
 using FlowLab.Geometry.Meshes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -13,44 +14,86 @@ using MonoKit.Game.Camera;
 
 namespace FlowLab.Rendering;
 
-public sealed class DrawableMesh : IDisposable
+public class SceneRenderer(GraphicsDevice graphics) : IDisposable
 {
-    private readonly BasicEffect _effect;
-    private readonly GraphicsDevice _graphics;
+    private readonly Dictionary<Mesh, GpuMesh> _meshes = [];
+    private readonly BasicEffect _effect = new(graphics);
+
+    public void Update(SceneData data)
+    {
+        for (var i = 0; i < data.RecipesCount; i++)
+        {
+            var blueprint = data.Recipes[i];
+            AddMesh(blueprint.Mesh);
+        }
+    }
+
+    public void Draw(Camera3D camera, SceneData data, SceneEditor editor)
+    {
+        for (var i = 0; i < data.RecipesCount; i++)
+        {
+            var blueprint = data.Recipes[i];
+            if (!_meshes.TryGetValue(blueprint.Mesh, out var gpuMesh))
+                continue;
+
+            _effect.World = blueprint.ComposeMatrix();
+            _effect.View = camera.View;
+            _effect.Projection = camera.Projection;
+            _effect.DiffuseColor =
+                i == editor.SelectedIndex
+                    ? Color.Red.ToVector3()
+                    : ParticleStyles.ColorOf(blueprint.ParticleType).ToVector3();
+
+            gpuMesh.Draw(graphics, _effect);
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var drawableMesh in _meshes.Values)
+            drawableMesh.Dispose();
+        _meshes.Clear();
+        _effect.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private void AddMesh(Mesh mesh)
+    {
+        if (_meshes.ContainsKey(mesh))
+            return;
+
+        _meshes.Add(mesh, new GpuMesh(graphics, mesh));
+    }
+}
+
+internal sealed class GpuMesh : IDisposable
+{
+    private readonly VertexBuffer _vertexBuffer;
     private readonly IndexBuffer _indexBuffer;
     private readonly int _lineCount;
-    private readonly VertexBuffer _vertexBuffer;
 
-    public DrawableMesh(GraphicsDevice graphics, Mesh mesh)
+    public GpuMesh(GraphicsDevice graphics, Mesh mesh)
     {
-        _graphics = graphics;
         var lineIndices = CreateLineIndices(mesh);
         _lineCount = lineIndices.Length / 2;
         _vertexBuffer = CreateVertexBuffer(graphics, mesh);
         _indexBuffer = CreateIndexBuffer(graphics, lineIndices);
-        _effect = new BasicEffect(graphics) { LightingEnabled = false };
     }
 
     public void Dispose()
     {
         _vertexBuffer.Dispose();
         _indexBuffer.Dispose();
-        _effect.Dispose();
     }
 
-    public void Draw(Camera3D camera, Matrix world, Color color)
+    public void Draw(GraphicsDevice graphics, BasicEffect effect)
     {
-        _effect.World = world;
-        _effect.View = camera.View;
-        _effect.Projection = camera.Projection;
-        _effect.DiffuseColor = color.ToVector3();
-
-        _graphics.SetVertexBuffer(_vertexBuffer);
-        _graphics.Indices = _indexBuffer;
-        foreach (var pass in _effect.CurrentTechnique.Passes)
+        graphics.SetVertexBuffer(_vertexBuffer);
+        graphics.Indices = _indexBuffer;
+        foreach (var pass in effect.CurrentTechnique.Passes)
         {
             pass.Apply();
-            _graphics.DrawIndexedPrimitives(PrimitiveType.LineList, 0, 0, _lineCount);
+            graphics.DrawIndexedPrimitives(PrimitiveType.LineList, 0, 0, _lineCount);
         }
     }
 
