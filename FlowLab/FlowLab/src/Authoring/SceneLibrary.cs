@@ -4,6 +4,7 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,6 +17,7 @@ public sealed class SceneLibrary
     private readonly string _directoryPath;
     private readonly List<Entry> _entries = [];
     private readonly MeshManager _meshManager;
+    public Action OnRefresh { get; set; }
 
     public SceneLibrary(string directoryPath, MeshManager meshManager)
     {
@@ -38,6 +40,15 @@ public sealed class SceneLibrary
         Refresh();
     }
 
+    /// <summary>Deletes a scene file from disk; no-op when it is not on disk (unsaved scene).</summary>
+    public void Delete(SceneData sceneData)
+    {
+        var filePath = PathFor(sceneData.Name);
+        if (File.Exists(filePath))
+            File.Delete(filePath);
+        Refresh();
+    }
+
     public void Refresh()
     {
         _entries.Clear();
@@ -55,6 +66,7 @@ public sealed class SceneLibrary
             {
                 // Corrupt or hand-mangled file: skip it rather than kill the menu.
             }
+        OnRefresh?.Invoke();
     }
 
     private List<string> FindMissingMeshIds(SceneData sceneData)

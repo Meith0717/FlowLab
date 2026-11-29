@@ -10,6 +10,7 @@ using FlowLab.Effects;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
 using FlowLab.Screens;
+using FlowLab.Screens.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App;

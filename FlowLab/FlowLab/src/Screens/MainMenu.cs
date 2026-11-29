@@ -4,13 +4,17 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
+using System;
+using System.Linq;
 using FlowLab.Authoring;
 using FlowLab.Screens.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
+using MessageBox = Microsoft.Xna.Framework.Input.MessageBox;
 
 namespace FlowLab.Screens;
 
@@ -22,12 +26,15 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 
     private UiScrollArea _sceneList;
     private ScreenManager _screenManager;
+    private SceneLibrary _sceneLibrary;
 
     public override void Initialize()
     {
         _contentProvider = appServices.GetService<ContentProvider>();
         _defaultFont = _contentProvider.Get<SpriteFont>("defaultFont");
         _screenManager = appServices.GetService<ScreenManager>();
+        _sceneLibrary = appServices.GetService<SceneLibrary>();
+        _sceneLibrary.OnRefresh += RebuildSceneList;
 
         Root.BackgroundColor = new Color(50, 50, 75);
 
@@ -114,6 +121,13 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         RebuildSceneList();
     }
 
+    public override void Dispose()
+    {
+        _sceneLibrary.OnRefresh -= RebuildSceneList;
+        GC.SuppressFinalize(this);
+        base.Dispose();
+    }
+
     private void RebuildSceneList()
     {
         _sceneList.Clear();
@@ -148,11 +162,6 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
     private UiContainer MakeSceneRow(SceneLibrary.Entry entry)
     {
         var data = entry.Data;
-        var label =
-            $"{data.Name}  |  created {data.CreatedAt:yyyy-MM-dd HH:mm}  |  edited {data.ModifiedAt:yyyy-MM-dd HH:mm}";
-        if (!entry.AllMeshesResolved)
-            label += $"  |  {entry.MissingMeshIds.Count} mesh(es) not found";
-
         var hBox = new UiBox(UiOrientation.Horizontal) { RelWidth = .9f, RelHeight = .9f };
 
         var nameText = new UiText(_defaultFont, $"{data.Name}")
@@ -184,16 +193,22 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             AlignV = UiAlign.Center,
             TextureIdleColor = new Color(255, 200, 0),
         };
+        missingSprite.Clicked += _ =>
+            MessageBox.Show(
+                "Missing meshes",
+                $"{string.Join(", ", entry.MissingMeshIds)} could not be found.",
+                ["OK"]
+            );
         hBox.Add(missingSprite);
 
         var deleteTexture = _contentProvider.Get<Texture2D>("trash");
-        var deleteButton = new UiSprite(deleteTexture)
+        var deleteButton = new UiButton(deleteTexture)
         {
             LayoutWeight = .15f,
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
-            Color = Color.Red,
         };
+        deleteButton.Clicked += _ => _sceneLibrary.Delete(entry.Data);
         hBox.Add(deleteButton);
 
         var openTexture = _contentProvider.Get<Texture2D>("open");
