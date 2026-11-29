@@ -22,7 +22,20 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
 
     public IReadOnlyList<MeshRecipe> Recipes => _meshRecipes;
 
-    public void Touch() => ModifiedAt = DateTime.UtcNow;
+    public IEnumerator<MeshRecipe> GetEnumerator()
+    {
+        return _meshRecipes.GetEnumerator();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    public void Touch()
+    {
+        ModifiedAt = DateTime.UtcNow;
+    }
 
     internal void RestoreTimestamps(DateTime createdAt, DateTime modifiedAt)
     {
@@ -43,8 +56,4 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
             Touch();
         return removed;
     }
-
-    public IEnumerator<MeshRecipe> GetEnumerator() => _meshRecipes.GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

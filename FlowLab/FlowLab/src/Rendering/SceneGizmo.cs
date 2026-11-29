@@ -26,18 +26,6 @@ namespace FlowLab.Rendering;
 /// </summary>
 public sealed class SceneGizmo : IDisposable
 {
-    private enum Handle : byte
-    {
-        None,
-        ArrowX,
-        ArrowY,
-        ArrowZ,
-        RingX,
-        RingY,
-        RingZ,
-        CenterScale,
-    }
-
     private const float ArrowLengthFactor = 0.18f; // fraction of camera distance
     private const float HoverThresholdPixels = 16f; // constant pick radius on screen
     private const float RingRadiusFactor = 0.8f; // relative to arrow length
@@ -59,38 +47,38 @@ public sealed class SceneGizmo : IDisposable
     // components (verified empirically).
 
     private const int VertexCapacity = 3 * (6 + ConeSides * 3) + 3 * RingSegments * 6 + 12 * 6; // arrows, rings, cube
+    private readonly BasicEffect _effect;
 
     private readonly GraphicsDevice _graphics;
+    private readonly float _snapSize;
     private readonly DynamicVertexBuffer _vertexBuffer;
-    private readonly BasicEffect _effect;
     private readonly VertexPositionColor[] _vertices = new VertexPositionColor[VertexCapacity];
+    private float _accumulatedAngle;
+    private Handle _active = Handle.None;
+    private float _appliedAngle;
+    private float _arrowLength;
+    private float _cameraDistance;
+    private Vector3 _center;
 
     private SceneEditor _editor;
-    private MeshRecipe _meshRecipe;
-    private bool _hasTarget;
-    private SceneEditor.TransformationMode _mode;
-    private Handle _hover = Handle.None;
-    private Handle _active = Handle.None;
-    private bool _wasLeftDown;
     private float _focalPixels = 1;
-    private float _cameraDistance;
-    private float _arrowLength;
-    private float _ringRadius;
-    private Vector3 _center;
-    private readonly float _snapSize;
+    private float _grabAxisT;
 
     // Drag state; the dragged axis line / ring plane is frozen in world space
     // at grab time, which keeps drags stable (no feedback through the moving
     // object center).
     private Vector3 _grabCenter;
-    private System.Numerics.Vector3 _grabTranslation;
-    private System.Numerics.Vector3 _grabScale;
-    private Vector3 _scalePlaneNormal;
     private float _grabRadialDistance;
-    private float _grabAxisT;
+    private System.Numerics.Vector3 _grabScale;
+    private System.Numerics.Vector3 _grabTranslation;
+    private bool _hasTarget;
+    private Handle _hover = Handle.None;
     private float _lastRingAngle;
-    private float _accumulatedAngle;
-    private float _appliedAngle;
+    private MeshRecipe _meshRecipe;
+    private SceneEditor.TransformationMode _mode;
+    private float _ringRadius;
+    private Vector3 _scalePlaneNormal;
+    private bool _wasLeftDown;
 
     public SceneGizmo(GraphicsDevice graphics, float snapSize)
     {
@@ -182,6 +170,7 @@ public sealed class SceneGizmo : IDisposable
             pass.Apply();
             _graphics.DrawPrimitives(PrimitiveType.TriangleList, 0, count / 3);
         }
+
         _graphics.DepthStencilState = previousDepth;
         _graphics.RasterizerState = previousRasterizer;
     }
@@ -243,6 +232,7 @@ public sealed class SceneGizmo : IDisposable
             bestDistance = sampleDistance;
             currentBest = handle;
         }
+
         return currentBest;
     }
 
@@ -395,6 +385,7 @@ public sealed class SceneGizmo : IDisposable
                 _appliedAngle = target;
                 _editor.Rotate(HandleAxis(_active), frameDelta);
             }
+
             return;
         }
 
@@ -409,6 +400,7 @@ public sealed class SceneGizmo : IDisposable
                 var factor = (radial + damping) / (_grabRadialDistance + damping);
                 _editor.SetScale(ToSystem(_grabScale) * factor);
             }
+
             return;
         }
 
@@ -426,7 +418,7 @@ public sealed class SceneGizmo : IDisposable
         if (_snapSize <= 0)
             return translation;
 
-        return new(
+        return new System.Numerics.Vector3(
             MathF.Round(translation.X / _snapSize) * _snapSize,
             MathF.Round(translation.Y / _snapSize) * _snapSize,
             MathF.Round(translation.Z / _snapSize) * _snapSize
@@ -467,6 +459,7 @@ public sealed class SceneGizmo : IDisposable
                 cursor = AddScaleCube(cursor, camera);
                 break;
         }
+
         return cursor;
     }
 
@@ -479,23 +472,20 @@ public sealed class SceneGizmo : IDisposable
 
         var corners = new Vector3[8];
         for (var i = 0; i < 8; i++)
-        {
             corners[i] =
                 _center
                 + new Vector3((i & 1) == 0 ? -s : s, (i & 2) == 0 ? -s : s, (i & 4) == 0 ? -s : s);
-        }
 
         // 12 edges: for each corner, connect to the corner flipped in one axis
         // bit; j > i keeps each edge exactly once.
         for (var i = 0; i < 8; i++)
+        for (var bit = 1; bit <= 4; bit <<= 1)
         {
-            for (var bit = 1; bit <= 4; bit <<= 1)
-            {
-                var j = i ^ bit;
-                if (j > i)
-                    cursor = AddRibbon(cursor, corners[i], corners[j], camera, color, thicknessPx);
-            }
+            var j = i ^ bit;
+            if (j > i)
+                cursor = AddRibbon(cursor, corners[i], corners[j], camera, color, thicknessPx);
         }
+
         return cursor;
     }
 
@@ -540,8 +530,9 @@ public sealed class SceneGizmo : IDisposable
             var a1 = 2 * MathF.PI * (i + 1) / RingSegments;
             var p0 = _center + _ringRadius * (MathF.Cos(a0) * base1 + MathF.Sin(a0) * base2);
             var p1 = _center + _ringRadius * (MathF.Cos(a1) * base1 + MathF.Sin(a1) * base2);
-            cursor = AddRibbon(cursor, p0, p1, camera, color, thicknessPx, extendBoth: true);
+            cursor = AddRibbon(cursor, p0, p1, camera, color, thicknessPx, true);
         }
+
         return cursor;
     }
 
@@ -620,16 +611,21 @@ public sealed class SceneGizmo : IDisposable
         return baseColor;
     }
 
-    private float HandleThickness(Handle handle) =>
-        handle == _active ? ShaftThicknessPx * ActiveThicknessMultiplier : ShaftThicknessPx;
+    private float HandleThickness(Handle handle)
+    {
+        return handle == _active ? ShaftThicknessPx * ActiveThicknessMultiplier : ShaftThicknessPx;
+    }
 
     // ------------------------------------------------------------------ utils
 
-    private static bool IsRing(Handle handle) =>
-        handle is Handle.RingX or Handle.RingY or Handle.RingZ;
+    private static bool IsRing(Handle handle)
+    {
+        return handle is Handle.RingX or Handle.RingY or Handle.RingZ;
+    }
 
-    private static SceneEditor.Axis HandleAxis(Handle handle) =>
-        handle switch
+    private static SceneEditor.Axis HandleAxis(Handle handle)
+    {
+        return handle switch
         {
             Handle.ArrowX => SceneEditor.Axis.X,
             Handle.ArrowY => SceneEditor.Axis.Y,
@@ -637,16 +633,22 @@ public sealed class SceneGizmo : IDisposable
             Handle.RingY => SceneEditor.Axis.X,
             _ => SceneEditor.Axis.Z,
         };
+    }
 
-    private static Vector3 AxisVector(SceneEditor.Axis axis) =>
-        axis switch
+    private static Vector3 AxisVector(SceneEditor.Axis axis)
+    {
+        return axis switch
         {
             SceneEditor.Axis.X => Vector3.UnitX,
             SceneEditor.Axis.Y => Vector3.UnitY,
             _ => Vector3.UnitZ,
         };
+    }
 
-    private static float Snap(float angle) => MathF.Round(angle / SnapStep) * SnapStep;
+    private static float Snap(float angle)
+    {
+        return MathF.Round(angle / SnapStep) * SnapStep;
+    }
 
     private static float NormalizeAngle(float angle)
     {
@@ -657,9 +659,25 @@ public sealed class SceneGizmo : IDisposable
         return angle;
     }
 
-    private static Vector3 ToXna(System.Numerics.Vector3 vector) =>
-        new(vector.X, vector.Y, vector.Z);
+    private static Vector3 ToXna(System.Numerics.Vector3 vector)
+    {
+        return new Vector3(vector.X, vector.Y, vector.Z);
+    }
 
-    private static System.Numerics.Vector3 ToSystem(Vector3 vector) =>
-        new(vector.X, vector.Y, vector.Z);
+    private static System.Numerics.Vector3 ToSystem(Vector3 vector)
+    {
+        return new System.Numerics.Vector3(vector.X, vector.Y, vector.Z);
+    }
+
+    private enum Handle : byte
+    {
+        None,
+        ArrowX,
+        ArrowY,
+        ArrowZ,
+        RingX,
+        RingY,
+        RingZ,
+        CenterScale,
+    }
 }

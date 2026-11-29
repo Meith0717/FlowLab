@@ -18,6 +18,8 @@ public sealed class MeshManager(string modelDirectoryPath)
 {
     private readonly Dictionary<string, Mesh> _meshes = [];
 
+    public ImmutableArray<string> LoadedMeshes => [.. _meshes.Keys];
+
     public MeshManager LoadContent()
     {
         _meshes.Clear();
@@ -42,20 +44,24 @@ public sealed class MeshManager(string modelDirectoryPath)
         return this;
     }
 
-    public ImmutableArray<string> LoadedMeshes => [.. _meshes.Keys];
+    public MeshManager Import(string id, string objFilePath)
+    {
+        return Add(id, MeshLoader.LoadObj(objFilePath));
+    }
 
-    public MeshManager Import(string id, string objFilePath) =>
-        Add(id, MeshLoader.LoadObj(objFilePath));
-
-    public MeshManager Add(string id, Mesh mesh) =>
-        !_meshes.TryAdd(id, mesh)
+    public MeshManager Add(string id, Mesh mesh)
+    {
+        return !_meshes.TryAdd(id, mesh)
             ? throw new ArgumentException($"Mesh with id:{id} already exists")
             : this;
+    }
 
-    public Mesh Get(string id) =>
-        _meshes.TryGetValue(id, out var mesh)
+    public Mesh Get(string id)
+    {
+        return _meshes.TryGetValue(id, out var mesh)
             ? mesh
             : throw new ArgumentException($"Mesh with id:{id} does not exist");
+    }
 
     public bool TryGet(string id, out Mesh mesh)
     {

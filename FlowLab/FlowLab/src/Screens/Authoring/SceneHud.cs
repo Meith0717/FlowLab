@@ -1,4 +1,4 @@
-// FlowLab - Hud.cs
+// FlowLab - SceneHud.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -13,7 +13,6 @@ using MonoKit.App.Content;
 using MonoKit.App.Input;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
-using MonoKit.Game.Gameplay;
 using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Screens.Authoring;
@@ -21,8 +20,8 @@ namespace FlowLab.Screens.Authoring;
 public class SceneHud(GameServiceContainer appServices, Scene scene)
     : UiScreen(appServices, true, true)
 {
-    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly GameServiceContainer _appServices = appServices;
+    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private int _lastBakeCount;
 
     public override void Initialize()
@@ -79,11 +78,15 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         base.Dispose();
     }
 
-    private MeshRecipe SelectedBlueprint() =>
-        scene.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
+    private MeshRecipe SelectedBlueprint()
+    {
+        return scene.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
+    }
 
-    private static string VectorText(Vector3 vector) =>
-        $"({vector.X:0.#}, {vector.Y:0.#}, {vector.Z:0.#})";
+    private static string VectorText(Vector3 vector)
+    {
+        return $"({vector.X:0.#}, {vector.Y:0.#}, {vector.Z:0.#})";
+    }
 
     private void AddInspector(SpriteFont font)
     {
@@ -185,7 +188,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
     {
         var bar = new UiHBox
         {
-            RelX = .03f,
+            RelX =  .03f,
             RelY = .9f,
             RelWidth = .94f,
             RelHeight = .08f,

@@ -17,11 +17,11 @@ namespace FlowLab.Screens;
 public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 {
     private const int RowHeightPx = 60;
+    private ContentProvider _contentProvider;
+    private SpriteFont _defaultFont;
 
     private UiScrollArea _sceneList;
-    private SpriteFont _defaultFont;
     private ScreenManager _screenManager;
-    private ContentProvider _contentProvider;
 
     public override void Initialize()
     {

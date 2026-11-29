@@ -5,8 +5,8 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using FlowLab.Effects;
 using FlowLab.Authoring;
+using FlowLab.Effects;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
 using FlowLab.Screens;

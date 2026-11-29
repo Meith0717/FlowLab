@@ -16,8 +16,17 @@ namespace FlowLab.Rendering;
 
 public class SceneRenderer(GraphicsDevice graphics, MeshManager meshManager) : IDisposable
 {
-    private readonly Dictionary<string, GpuMesh> _meshes = [];
     private readonly BasicEffect _effect = new(graphics);
+    private readonly Dictionary<string, GpuMesh> _meshes = [];
+
+    public void Dispose()
+    {
+        foreach (var drawableMesh in _meshes.Values)
+            drawableMesh.Dispose();
+        _meshes.Clear();
+        _effect.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     public void Update(SceneData data)
     {
@@ -52,22 +61,13 @@ public class SceneRenderer(GraphicsDevice graphics, MeshManager meshManager) : I
             gpuMesh.Draw(graphics, _effect);
         }
     }
-
-    public void Dispose()
-    {
-        foreach (var drawableMesh in _meshes.Values)
-            drawableMesh.Dispose();
-        _meshes.Clear();
-        _effect.Dispose();
-        GC.SuppressFinalize(this);
-    }
 }
 
 internal sealed class GpuMesh : IDisposable
 {
-    private readonly VertexBuffer _vertexBuffer;
     private readonly IndexBuffer _indexBuffer;
     private readonly int _lineCount;
+    private readonly VertexBuffer _vertexBuffer;
 
     public GpuMesh(GraphicsDevice graphics, Mesh mesh)
     {

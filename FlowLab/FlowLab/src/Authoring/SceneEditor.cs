@@ -14,13 +14,6 @@ namespace FlowLab.Authoring;
 
 public class SceneEditor(SceneData data)
 {
-    public enum TransformationMode : byte
-    {
-        Translation,
-        Rotation,
-        Scale,
-    }
-
     public enum Axis : byte
     {
         X,
@@ -28,12 +21,19 @@ public class SceneEditor(SceneData data)
         Z,
     }
 
-    private static readonly TransformationMode[] Modes = Enum.GetValues<TransformationMode>();
+    public enum TransformationMode : byte
+    {
+        Translation,
+        Rotation,
+        Scale,
+    }
 
     private const float TranslationStep = 1f;
     private const float RotationStep = 0.1f;
     private const float ScaleStep = 1f;
     private const float MinScale = 0.01f;
+
+    private static readonly TransformationMode[] Modes = Enum.GetValues<TransformationMode>();
 
     public TransformationMode Mode { get; private set; } = TransformationMode.Translation;
     public int SelectedIndex { get; private set; }
@@ -80,7 +80,10 @@ public class SceneEditor(SceneData data)
             SelectedIndex = data.RecipesCount - 1;
     }
 
-    public void SetMode(TransformationMode mode) => Mode = mode;
+    public void SetMode(TransformationMode mode)
+    {
+        Mode = mode;
+    }
 
     public void SetTranslation(Vector3 translation)
     {
@@ -111,8 +114,10 @@ public class SceneEditor(SceneData data)
         blueprint.Rotation = ToEuler(composed);
     }
 
-    private static Quaternion ToQuaternion(Vector3 rotation) =>
-        Quaternion.CreateFromYawPitchRoll(rotation.Y, rotation.X, rotation.Z);
+    private static Quaternion ToQuaternion(Vector3 rotation)
+    {
+        return Quaternion.CreateFromYawPitchRoll(rotation.Y, rotation.X, rotation.Z);
+    }
 
     private static Vector3 ToEuler(Quaternion quaternion)
     {

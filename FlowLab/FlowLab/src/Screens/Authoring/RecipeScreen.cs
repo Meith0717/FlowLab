@@ -1,4 +1,4 @@
-// FlowLab - AddBlueprintScreen.cs
+// FlowLab - RecipeScreen.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -13,16 +13,15 @@ using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
-using MonoKit.Game.Gameplay;
 
 namespace FlowLab.Screens.Authoring;
 
 public class RecipeScreen(GameServiceContainer appServices, Scene scene)
     : UiScreen(appServices, false, true)
 {
-    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly MeshManager _meshManager = appServices.GetService<MeshManager>();
     private readonly SceneEditor _sceneEditor = scene.SceneEditor;
+    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
 
     public override void Initialize()
     {

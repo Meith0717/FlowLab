@@ -51,6 +51,7 @@ public static class SceneStore
             if (recipe is not null)
                 sceneData.AddRecipe(recipe);
         }
+
         sceneData.RestoreTimestamps(dto.CreatedAt, dto.ModifiedAt);
         return sceneData;
     }
@@ -88,14 +89,17 @@ public static class SceneStore
                 }
             );
         }
+
         return dtos;
     }
 
-    private static bool IsValid(MeshRecipe recipe) =>
-        !string.IsNullOrWhiteSpace(recipe.MeshId)
-        && IsFinite(recipe.Rotation)
-        && IsFinite(recipe.Scale)
-        && IsFinite(recipe.Translation);
+    private static bool IsValid(MeshRecipe recipe)
+    {
+        return !string.IsNullOrWhiteSpace(recipe.MeshId)
+            && IsFinite(recipe.Rotation)
+            && IsFinite(recipe.Scale)
+            && IsFinite(recipe.Translation);
+    }
 
     private static MeshRecipe? ToRecipe(RecipeDto dto)
     {
@@ -106,20 +110,19 @@ public static class SceneStore
 
         return new MeshRecipe(dto.MeshId)
         {
-            ParticleType = Enum.IsDefined(dto.ParticleType)
-                ? dto.ParticleType
-                : default,
-            RestDensity = float.IsFinite(dto.RestDensity) && dto.RestDensity > 0
-                ? dto.RestDensity
-                : 1,
+            ParticleType = Enum.IsDefined(dto.ParticleType) ? dto.ParticleType : default,
+            RestDensity =
+                float.IsFinite(dto.RestDensity) && dto.RestDensity > 0 ? dto.RestDensity : 1,
             Rotation = dto.Rotation,
             Scale = dto.Scale,
             Translation = dto.Translation,
         };
     }
 
-    private static bool IsFinite(Vector3 v) =>
-        float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
+    private static bool IsFinite(Vector3 v)
+    {
+        return float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
+    }
 
     private sealed record SceneFileDto(
         int Version,

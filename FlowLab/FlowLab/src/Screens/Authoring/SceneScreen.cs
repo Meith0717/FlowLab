@@ -27,8 +27,8 @@ public class SceneScreen : GameScreen
 
     private readonly Scene _scene;
     private readonly SceneData _sceneData;
-    private readonly GameServiceContainer _services;
     private readonly ScreenManager _screenManager;
+    private readonly GameServiceContainer _services;
 
     public SceneScreen(GameServiceContainer services, SceneData? sceneData = null)
         : base(services, RuntimeDimension.ThreeD)

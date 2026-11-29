@@ -13,18 +13,9 @@ namespace FlowLab.Authoring;
 
 public sealed class SceneLibrary
 {
-    public sealed record Entry(
-        SceneData Data,
-        string FilePath,
-        IReadOnlyList<string> MissingMeshIds
-    )
-    {
-        public bool AllMeshesResolved => MissingMeshIds.Count == 0;
-    }
-
     private readonly string _directoryPath;
-    private readonly MeshManager _meshManager;
     private readonly List<Entry> _entries = [];
+    private readonly MeshManager _meshManager;
 
     public SceneLibrary(string directoryPath, MeshManager meshManager)
     {
@@ -35,7 +26,10 @@ public sealed class SceneLibrary
 
     public IReadOnlyList<Entry> Entries => _entries;
 
-    public string PathFor(string sceneName) => Path.Combine(_directoryPath, FileNameFor(sceneName));
+    public string PathFor(string sceneName)
+    {
+        return Path.Combine(_directoryPath, FileNameFor(sceneName));
+    }
 
     public void Save(SceneData sceneData)
     {
@@ -50,7 +44,6 @@ public sealed class SceneLibrary
         Directory.CreateDirectory(_directoryPath);
 
         foreach (var filePath in Directory.EnumerateFiles(_directoryPath, "*.json"))
-        {
             try
             {
                 var sceneData = SceneStore.Load(filePath);
@@ -62,7 +55,6 @@ public sealed class SceneLibrary
             {
                 // Corrupt or hand-mangled file: skip it rather than kill the menu.
             }
-        }
     }
 
     private List<string> FindMissingMeshIds(SceneData sceneData)
@@ -80,5 +72,14 @@ public sealed class SceneLibrary
             sceneName.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).ToArray()
         ).Trim();
         return $"{(clean.Length > 0 ? clean : "untitled")}.json";
+    }
+
+    public sealed record Entry(
+        SceneData Data,
+        string FilePath,
+        IReadOnlyList<string> MissingMeshIds
+    )
+    {
+        public bool AllMeshesResolved => MissingMeshIds.Count == 0;
     }
 }

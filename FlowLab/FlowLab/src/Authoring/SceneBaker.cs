@@ -4,6 +4,7 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
+using System;
 using System.Collections.Generic;
 using FlowLab.Components;
 using FlowLab.Core;
@@ -73,7 +74,7 @@ public class SceneBaker(MeshManager meshManager)
             ParticleType.Fluid => sampler.SampleVolume(),
             ParticleType.StaticBoundary => sampler.SampleSurface(),
             ParticleType.DynamicBoundary => sampler.SampleSurface(true),
-            _ => throw new System.ArgumentOutOfRangeException(
+            _ => throw new ArgumentOutOfRangeException(
                 nameof(meshRecipe.ParticleType),
                 meshRecipe.ParticleType,
                 null

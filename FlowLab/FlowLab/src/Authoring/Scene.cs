@@ -22,16 +22,29 @@ public class Scene(
     SceneData data
 ) : IDisposable
 {
-    public readonly SceneData Data = data;
     public readonly SimConfig Config = config;
-    public readonly SceneEditor SceneEditor = new(data);
+    public readonly SceneData Data = data;
     public readonly SceneBaker SceneBaker = new(meshManager);
-    private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);
+    public readonly SceneEditor SceneEditor = new(data);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
+    private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);
 
-    public int Bake() => SceneBaker.Bake(world, Data, Config.MaxParticleSize);
+    public void Dispose()
+    {
+        _sceneRenderer.Dispose();
+        _sceneGizmo.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
-    public void ClearBake() => SceneBaker.Clear(world);
+    public int Bake()
+    {
+        return SceneBaker.Bake(world, Data, Config.MaxParticleSize);
+    }
+
+    public void ClearBake()
+    {
+        SceneBaker.Clear(world);
+    }
 
     public void Update(Camera3D camera)
     {
@@ -43,12 +56,5 @@ public class Scene(
     {
         _sceneGizmo.Draw(camera);
         _sceneRenderer.Draw(camera, Data, SceneEditor);
-    }
-
-    public void Dispose()
-    {
-        _sceneRenderer.Dispose();
-        _sceneGizmo.Dispose();
-        GC.SuppressFinalize(this);
     }
 }
