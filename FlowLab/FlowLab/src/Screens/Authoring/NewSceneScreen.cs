@@ -36,7 +36,7 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
         };
         Root.Add(dialog);
 
-        var content = new UiVBox
+        var content = new UiBox(UiOrientation.Vertical)
         {
             RelWidth = 1,
             RelHeight = 1,
@@ -69,7 +69,7 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
 
         content.Add(new UiContainer { LayoutWeight = 1f }); // spacer pushes the buttons to the bottom
 
-        var buttons = new UiHBox { LayoutWeight = .24f, Gap = .05f };
+        var buttons = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .24f, Gap = .05f };
         content.Add(buttons);
 
         var cancelButton = new UiButton(null, font, "Cancel")

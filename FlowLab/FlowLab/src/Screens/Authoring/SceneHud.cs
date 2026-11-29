@@ -100,7 +100,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         };
         Root.Add(panel);
 
-        var content = new UiVBox
+        var content = new UiBox(UiOrientation.Vertical)
         {
             RelWidth = 1,
             RelHeight = 1,
@@ -169,7 +169,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         content.Add(cycleTypeButton);
     }
 
-    private static void AddReadout(UiVBox content, SpriteFont font, Func<string> provider)
+    private static void AddReadout(UiBox content, SpriteFont font, Func<string> provider)
     {
         content.Add(
             new UiText(font)
@@ -186,7 +186,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
 
     private void AddActionBar(ContentProvider contentProvider)
     {
-        var bar = new UiHBox
+        var bar = new UiBox(UiOrientation.Horizontal)
         {
             RelX =  .03f,
             RelY = .9f,

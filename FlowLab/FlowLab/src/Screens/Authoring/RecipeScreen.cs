@@ -45,7 +45,7 @@ public class RecipeScreen(GameServiceContainer appServices, Scene scene)
         };
         Root.Add(dialog);
 
-        var content = new UiVBox
+        var content = new UiBox(UiOrientation.Vertical)
         {
             RelWidth = 1,
             RelHeight = 1,
@@ -96,7 +96,7 @@ public class RecipeScreen(GameServiceContainer appServices, Scene scene)
 
         content.Add(new UiContainer { LayoutWeight = 1f }); // spacer pushes the buttons to the bottom
 
-        var buttons = new UiHBox { LayoutWeight = .18f, Gap = .05f };
+        var buttons = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .18f, Gap = .05f };
         content.Add(buttons);
 
         var cancelButton = new UiButton(null, font, "Cancel")
@@ -133,9 +133,9 @@ public class RecipeScreen(GameServiceContainer appServices, Scene scene)
     }
 
     /// <summary>Row with a left-aligned label taking a third of the width and the control filling the rest.</summary>
-    private static UiHBox Row(SpriteFont font, string label, UiElement control)
+    private static UiBox Row(SpriteFont font, string label, UiElement control)
     {
-        var row = new UiHBox { LayoutWeight = .16f, Gap = .04f };
+        var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .16f, Gap = .04f };
         row.Add(
             new UiText(font, label)
             {

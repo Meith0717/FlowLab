@@ -5,12 +5,10 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using System.Linq;
 using FlowLab.Authoring;
 using FlowLab.Screens.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
@@ -60,7 +58,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         };
         Root.Add(panel);
 
-        var panelContent = new UiVBox
+        var panelContent = new UiBox(UiOrientation.Vertical)
         {
             RelWidth = 1,
             RelHeight = 1,
@@ -99,7 +97,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         panelContent.Add(refreshButton);
 
         // Bottom bar holding the create button, left-aligned.
-        var bottomBar = new UiHBox
+        var bottomBar = new UiBox(UiOrientation.Horizontal)
         {
             RelY = .9f,
             RelWidth = 1,
