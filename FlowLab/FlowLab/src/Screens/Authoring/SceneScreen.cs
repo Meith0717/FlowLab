@@ -54,7 +54,7 @@ public class SceneScreen : GameScreen
     public override void Initialize()
     {
         base.Initialize();
-        _screenManager.AddScreen(new Hud(_services, _scene));
+        _screenManager.AddScreen(new SceneHud(_services, _scene));
     }
 
     public override void Update(double elapsedMs, InputHandler inputHandler, float uiScale)

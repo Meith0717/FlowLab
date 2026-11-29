@@ -16,16 +16,17 @@ namespace FlowLab.Screens;
 
 public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 {
-    private const int RowHeightPx = 44;
+    private const int RowHeightPx = 60;
 
-    private UiScrollArea _sceneList = null!;
-    private SpriteFont _defaultFont = null!;
-    private ScreenManager _screenManager = null!;
+    private UiScrollArea _sceneList;
+    private SpriteFont _defaultFont;
+    private ScreenManager _screenManager;
+    private ContentProvider _contentProvider;
 
     public override void Initialize()
     {
-        var contentProvider = appServices.GetService<ContentProvider>();
-        _defaultFont = contentProvider.Get<SpriteFont>("defaultFont");
+        _contentProvider = appServices.GetService<ContentProvider>();
+        _defaultFont = _contentProvider.Get<SpriteFont>("defaultFont");
         _screenManager = appServices.GetService<ScreenManager>();
 
         Root.BackgroundColor = new Color(50, 50, 75);
@@ -48,11 +49,16 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             RelY = .05f,
             RelWidth = .34f,
             RelHeight = .9f,
-            BackgroundColor = new Color(40, 40, 65),
+            BackgroundColor = Color.Transparent,
         };
         Root.Add(panel);
 
-        var panelContent = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .03f };
+        var panelContent = new UiVBox
+        {
+            RelWidth = 1,
+            RelHeight = 1,
+            Gap = .03f,
+        };
         panel.Add(panelContent);
 
         panelContent.Add(
@@ -86,7 +92,12 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         panelContent.Add(refreshButton);
 
         // Bottom bar holding the create button, left-aligned.
-        var bottomBar = new UiHBox { RelY = .9f, RelWidth = 1, RelHeight = .08f };
+        var bottomBar = new UiHBox
+        {
+            RelY = .9f,
+            RelWidth = 1,
+            RelHeight = .08f,
+        };
         Root.Add(bottomBar);
 
         var createButton = new UiButton(null, _defaultFont, "Create new Scene")
@@ -97,7 +108,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             LabelScale = .2f,
             LabelColor = Color.WhiteSmoke,
         };
-        createButton.Clicked += _ => _screenManager.AddScreen(new ConfigScreen(appServices));
+        createButton.Clicked += _ => _screenManager.AddScreen(new NewSceneScreen(appServices));
         bottomBar.Add(createButton);
 
         RebuildSceneList();
@@ -122,16 +133,19 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             return;
         }
 
-        // One tall column inside the scroll area; each row gets an equal-weight cell,
-        // so rows span the full width regardless of their label length.
-        var rows = new UiVBox { Height = entries.Count * RowHeightPx };
+        var rows = new UiBox(UiOrientation.Vertical)
+        {
+            Height = entries.Count * RowHeightPx,
+            RelWidth = .95f,
+            AlignH = UiAlign.Center,
+        };
         _sceneList.Add(rows);
 
         foreach (var entry in entries)
             rows.Add(MakeSceneRow(entry));
     }
 
-    private UiButton MakeSceneRow(SceneLibrary.Entry entry)
+    private UiContainer MakeSceneRow(SceneLibrary.Entry entry)
     {
         var data = entry.Data;
         var label =
@@ -139,15 +153,59 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         if (!entry.AllMeshesResolved)
             label += $"  |  {entry.MissingMeshIds.Count} mesh(es) not found";
 
-        var row = new UiButton(null, _defaultFont, label)
+        var hBox = new UiBox(UiOrientation.Horizontal) { RelWidth = .9f, RelHeight = .9f };
+
+        var nameText = new UiText(_defaultFont, $"{data.Name}")
         {
             LayoutWeight = 1f,
-            AlignH = UiAlign.Stretch,
-            AlignV = UiAlign.Stretch,
-            LabelScale = .15f,
-            LabelColor = entry.AllMeshesResolved ? Color.WhiteSmoke : Color.Orange,
+            AlignH = UiAlign.Start,
+            AlignV = UiAlign.Center,
+            Scale = .2f,
+            Color = Color.WhiteSmoke,
         };
-        row.Clicked += _ => _screenManager.AddScreen(new SceneScreen(appServices, data));
-        return row;
+        hBox.Add(nameText);
+
+        var createText = new UiText(_defaultFont, $"{data.ModifiedAt:yyyy-MM-dd HH:mm}")
+        {
+            LayoutWeight = .4f,
+            AlignH = UiAlign.Start,
+            AlignV = UiAlign.Center,
+            Scale = .12f,
+            Color = Color.WhiteSmoke,
+        };
+        hBox.Add(createText);
+
+        var missingMTexture = _contentProvider.Get<Texture2D>("missingMeshes");
+        var missingSprite = new UiButton(missingMTexture)
+        {
+            Visible = !entry.AllMeshesResolved,
+            LayoutWeight = .4f,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+            TextureIdleColor = new Color(255, 200, 0),
+        };
+        hBox.Add(missingSprite);
+
+        var deleteTexture = _contentProvider.Get<Texture2D>("trash");
+        var deleteButton = new UiSprite(deleteTexture)
+        {
+            LayoutWeight = .15f,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+            Color = Color.Red,
+        };
+        hBox.Add(deleteButton);
+
+        var openTexture = _contentProvider.Get<Texture2D>("open");
+        var openButton = new UiButton(openTexture)
+        {
+            LayoutWeight = .15f,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+        };
+        openButton.Clicked += _ => _screenManager.AddScreen(new SceneScreen(appServices, data));
+        hBox.Add(openButton);
+
+        return hBox;
     }
 }

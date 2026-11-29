@@ -17,7 +17,7 @@ using MonoKit.Game.Gameplay;
 
 namespace FlowLab.Screens.Authoring;
 
-public class AddBlueprintScreen(GameServiceContainer appServices, Scene scene)
+public class RecipeScreen(GameServiceContainer appServices, Scene scene)
     : UiScreen(appServices, false, true)
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
@@ -46,7 +46,12 @@ public class AddBlueprintScreen(GameServiceContainer appServices, Scene scene)
         };
         Root.Add(dialog);
 
-        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .04f };
+        var content = new UiVBox
+        {
+            RelWidth = 1,
+            RelHeight = 1,
+            Gap = .04f,
+        };
         dialog.Add(content);
 
         content.Add(

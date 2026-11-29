@@ -18,7 +18,8 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Screens.Authoring;
 
-public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appServices, true, true)
+public class SceneHud(GameServiceContainer appServices, Scene scene)
+    : UiScreen(appServices, true, true)
 {
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly GameServiceContainer _appServices = appServices;
@@ -96,7 +97,12 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
         };
         Root.Add(panel);
 
-        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .02f };
+        var content = new UiVBox
+        {
+            RelWidth = 1,
+            RelHeight = 1,
+            Gap = .02f,
+        };
         panel.Add(content);
 
         content.Add(
@@ -190,13 +196,21 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
         bar.Add(
             IconButton(
                 contentProvider.Get<Texture2D>("add"),
-                () => _screenManager.AddScreen(new AddBlueprintScreen(_appServices, scene))
+                () => _screenManager.AddScreen(new RecipeScreen(_appServices, scene))
             )
         );
-        bar.Add(IconButton(contentProvider.Get<Texture2D>("minus"), scene.SceneEditor.RemoveSelected));
-        bar.Add(IconButton(contentProvider.Get<Texture2D>("arrowL"), scene.SceneEditor.PrevSelection));
-        bar.Add(IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection));
-        bar.Add(IconButton(contentProvider.Get<Texture2D>("build"), () => _lastBakeCount = scene.Bake()));
+        bar.Add(
+            IconButton(contentProvider.Get<Texture2D>("minus"), scene.SceneEditor.RemoveSelected)
+        );
+        bar.Add(
+            IconButton(contentProvider.Get<Texture2D>("arrowL"), scene.SceneEditor.PrevSelection)
+        );
+        bar.Add(
+            IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection)
+        );
+        bar.Add(
+            IconButton(contentProvider.Get<Texture2D>("build"), () => _lastBakeCount = scene.Bake())
+        );
         bar.Add(IconButton(contentProvider.Get<Texture2D>("eraser"), scene.ClearBake));
     }
 
@@ -205,8 +219,8 @@ public class Hud(GameServiceContainer appServices, Scene scene) : UiScreen(appSe
         var button = new UiButton(texture)
         {
             LayoutWeight = 1f,
-            AlignH = UiAlign.Stretch,
-            AlignV = UiAlign.Stretch,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
         };
         button.Clicked += _ => onClick();
         return button;

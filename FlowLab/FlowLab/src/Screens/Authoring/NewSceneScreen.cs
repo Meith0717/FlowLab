@@ -13,7 +13,7 @@ using MonoKit.App.Ui;
 
 namespace FlowLab.Screens.Authoring;
 
-public class ConfigScreen(GameServiceContainer appServices) : UiScreen(appServices, false, true)
+public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServices, false, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
@@ -36,7 +36,12 @@ public class ConfigScreen(GameServiceContainer appServices) : UiScreen(appServic
         };
         Root.Add(dialog);
 
-        var content = new UiVBox { RelWidth = 1, RelHeight = 1, Gap = .05f };
+        var content = new UiVBox
+        {
+            RelWidth = 1,
+            RelHeight = 1,
+            Gap = .05f,
+        };
         dialog.Add(content);
 
         content.Add(
@@ -95,10 +100,5 @@ public class ConfigScreen(GameServiceContainer appServices) : UiScreen(appServic
             _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(name)));
         };
         buttons.Add(startButton);
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
     }
 }
