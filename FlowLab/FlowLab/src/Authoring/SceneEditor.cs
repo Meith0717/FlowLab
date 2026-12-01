@@ -28,12 +28,8 @@ public class SceneEditor(SceneData data)
         Scale,
     }
 
-    private const float TranslationStep = 1f;
-    private const float RotationStep = 0.1f;
-    private const float ScaleStep = 1f;
     private const float MinScale = 0.01f;
 
-    private static readonly TransformationMode[] Modes = Enum.GetValues<TransformationMode>();
 
     public TransformationMode Mode { get; private set; } = TransformationMode.Translation;
     public int SelectedIndex { get; private set; }
@@ -135,11 +131,6 @@ public class SceneEditor(SceneData data)
         return new Vector3(pitch, yaw, roll);
     }
 
-    public void CycleTransformationMode()
-    {
-        Mode = Modes[((int)Mode + 1) % Modes.Length];
-    }
-
     public void CycleSelectedParticleType()
     {
         if (!TryGetSelected(out var blueprint))
@@ -149,58 +140,4 @@ public class SceneEditor(SceneData data)
         blueprint.ParticleType = types[((int)blueprint.ParticleType + 1) % types.Length];
     }
 
-    public void Move(Axis axis, int direction)
-    {
-        if (direction == 0 || !TryGetSelected(out var blueprint))
-            return;
-
-        var delta = Mode switch
-        {
-            TransformationMode.Translation => TranslationStep * direction,
-            TransformationMode.Rotation => RotationStep * direction,
-            TransformationMode.Scale => ScaleStep * direction,
-            _ => 0f,
-        };
-
-        switch (Mode)
-        {
-            case TransformationMode.Translation:
-                Select(ref blueprint.Translation, axis) += delta;
-                break;
-            case TransformationMode.Rotation:
-                Rotate(axis, delta);
-                break;
-            case TransformationMode.Scale:
-                Select(ref blueprint.Scale, axis) += delta;
-                ClampScale(blueprint);
-                break;
-        }
-    }
-
-    public void ScaleUniform(int direction)
-    {
-        if (direction == 0 || !TryGetSelected(out var blueprint))
-            return;
-
-        var delta = ScaleStep * direction;
-        blueprint.Scale = Vector3.Max(blueprint.Scale + new Vector3(delta), new Vector3(MinScale));
-    }
-
-    private static void ClampScale(MeshRecipe meshRecipe)
-    {
-        meshRecipe.Scale = Vector3.Max(meshRecipe.Scale, new Vector3(MinScale));
-    }
-
-    private static ref float Select(ref Vector3 vector, Axis axis)
-    {
-        switch (axis)
-        {
-            case Axis.X:
-                return ref vector.X;
-            case Axis.Y:
-                return ref vector.Y;
-            default:
-                return ref vector.Z;
-        }
-    }
 }

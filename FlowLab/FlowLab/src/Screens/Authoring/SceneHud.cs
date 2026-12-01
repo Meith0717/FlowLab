@@ -5,6 +5,7 @@
 // all output reviewed and adapted by the author.
 
 using System;
+using System.Collections.Generic;
 using FlowLab.Authoring;
 using FlowLab.Input;
 using Microsoft.Xna.Framework;
@@ -22,6 +23,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
 {
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
+    private readonly Dictionary<SceneEditor.TransformationMode, UiButton> _modeButtons = [];
     private int _lastBakeCount;
 
     public override void Initialize()
@@ -32,6 +34,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         var defaultFont = contentProvider.Get<SpriteFont>("defaultFont");
 
         AddInspector(defaultFont);
+        AddModeButtons(defaultFont, contentProvider);
         AddActionBar(contentProvider);
         AddHintLine(defaultFont);
     }
@@ -44,32 +47,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
     {
         base.Update(elapsedMilliseconds, inputHandler, uiScale);
 
-        if (inputHandler.HasAction((byte)ActionTypes.SelectTranslation))
-            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Translation);
-        if (inputHandler.HasAction((byte)ActionTypes.SelectRotation))
-            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Rotation);
-        if (inputHandler.HasAction((byte)ActionTypes.SelectScale))
-            scene.SceneEditor.SetMode(SceneEditor.TransformationMode.Scale);
-        if (inputHandler.HasAction((byte)ActionTypes.SwitchTransformationState))
-            scene.SceneEditor.CycleTransformationMode();
-
-        if (inputHandler.HasAction((byte)ActionTypes.IncreaseX))
-            scene.SceneEditor.Move(SceneEditor.Axis.X, 1);
-        if (inputHandler.HasAction((byte)ActionTypes.DecreaseX))
-            scene.SceneEditor.Move(SceneEditor.Axis.X, -1);
-        if (inputHandler.HasAction((byte)ActionTypes.IncreaseY))
-            scene.SceneEditor.Move(SceneEditor.Axis.Y, 1);
-        if (inputHandler.HasAction((byte)ActionTypes.DecreaseY))
-            scene.SceneEditor.Move(SceneEditor.Axis.Y, -1);
-        if (inputHandler.HasAction((byte)ActionTypes.IncreaseZ))
-            scene.SceneEditor.Move(SceneEditor.Axis.Z, 1);
-        if (inputHandler.HasAction((byte)ActionTypes.DecreaseZ))
-            scene.SceneEditor.Move(SceneEditor.Axis.Z, -1);
-
-        if (inputHandler.HasAction((byte)ActionTypes.IncreaseScale))
-            scene.SceneEditor.ScaleUniform(1);
-        if (inputHandler.HasAction((byte)ActionTypes.DecreaseScale))
-            scene.SceneEditor.ScaleUniform(-1);
+        foreach (var (mode, button) in _modeButtons)
+            button.LabelColor = mode == scene.SceneEditor.Mode ? Color.Orange : Color.WhiteSmoke;
     }
 
     public override void Dispose()
@@ -229,6 +208,44 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         return button;
     }
 
+    private void AddModeButtons(SpriteFont font, ContentProvider contentProvider)
+    {
+        var row = new UiBox(UiOrientation.Horizontal)
+        {
+            RelX = .03f,
+            RelY = .04f,
+            RelWidth = .2f,
+            RelHeight = .05f,
+            Gap = .02f,
+        };
+        Root.Add(row);
+
+        AddModeButton(row, font, contentProvider, "Move", SceneEditor.TransformationMode.Translation);
+        AddModeButton(row, font, contentProvider, "Rotate", SceneEditor.TransformationMode.Rotation);
+        AddModeButton(row, font, contentProvider, "Scale", SceneEditor.TransformationMode.Scale);
+    }
+
+    private void AddModeButton(
+        UiBox row,
+        SpriteFont font,
+        ContentProvider contentProvider,
+        string label,
+        SceneEditor.TransformationMode mode
+    )
+    {
+        var button = new UiButton(contentProvider.Get<Texture2D>("button"), font, label)
+        {
+            LayoutWeight = 1f,
+            AlignH = UiAlign.Stretch,
+            AlignV = UiAlign.Center,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
+        };
+        button.Clicked += _ => scene.SceneEditor.SetMode(mode);
+        _modeButtons[mode] = button;
+        row.Add(button);
+    }
+
     private void AddHintLine(SpriteFont font)
     {
         Root.Add(
@@ -239,7 +256,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
                 Scale = .12f,
                 Color = new Color(255, 255, 255, 130),
                 TextProvider = () =>
-                    "1/2/3 or RightCtrl: mode - Left/Right: X - PgUp/PgDn: Y - Up/Down: Z - I/K: scale - WASD/QE: camera - Esc: back",
+                    "Gizmo handles: move, rotate, scale - WASD/QE: camera - Esc: back",
             }
         );
     }

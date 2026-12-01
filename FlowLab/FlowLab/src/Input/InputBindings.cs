@@ -29,21 +29,6 @@ public static class InputBindings
         { (Keys.F12, InputEventType.Released), (byte)ActionTypes.ToggleSpatialGrids },
         { (Keys.R, InputEventType.Released), (byte)ActionTypes.ToggleRecording },
         { (Keys.F5, InputEventType.Released), (byte)ActionTypes.Screenshot },
-        { (Keys.Right, InputEventType.Released), (byte)ActionTypes.IncreaseX },
-        { (Keys.Left, InputEventType.Released), (byte)ActionTypes.DecreaseX },
-        { (Keys.PageUp, InputEventType.Released), (byte)ActionTypes.IncreaseY },
-        { (Keys.PageDown, InputEventType.Released), (byte)ActionTypes.DecreaseY },
-        { (Keys.Up, InputEventType.Released), (byte)ActionTypes.IncreaseZ },
-        { (Keys.Down, InputEventType.Released), (byte)ActionTypes.DecreaseZ },
-        { (Keys.I, InputEventType.Released), (byte)ActionTypes.IncreaseScale },
-        { (Keys.K, InputEventType.Released), (byte)ActionTypes.DecreaseScale },
-        { (Keys.D1, InputEventType.Released), (byte)ActionTypes.SelectTranslation },
-        { (Keys.D2, InputEventType.Released), (byte)ActionTypes.SelectRotation },
-        { (Keys.D3, InputEventType.Released), (byte)ActionTypes.SelectScale },
-        {
-            (Keys.RightControl, InputEventType.Released),
-            (byte)ActionTypes.SwitchTransformationState
-        },
     };
 
     public static readonly Dictionary<(MouseButton, InputEventType), byte> MouseBindings = new()
