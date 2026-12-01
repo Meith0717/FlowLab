@@ -59,7 +59,7 @@ public class FlowLab : Game
         _appHost.ScreenManager.PostProcessingEffect = new BlurEffect(gaussianBlurShader);
         _appHost.ScreenManager.AddScreen(new MainMenu(Services));
 
-        _appHost.DisplayController.ApplyRefreshRate(0, false);
+        _appHost.DisplayController.ApplyRefreshRate(60, true);
     }
 
     protected override void LoadContent()
