@@ -7,6 +7,7 @@
 using FlowLab.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
@@ -18,6 +19,7 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
+    private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
 
     public override void Initialize()
     {
@@ -25,79 +27,111 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
         Root.BackgroundColor = new Color(0, 0, 0, 120);
 
         var font = _contentProvider.Get<SpriteFont>("defaultFont");
+        var buttonTexture = _contentProvider.Get<Texture2D>("button");
 
         var dialog = new UiContainer
         {
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
             Width = 520,
-            Height = 300,
+            Height = 250,
             BackgroundColor = new Color(50, 50, 75),
+            Draggable = true,
         };
         Root.Add(dialog);
 
         var content = new UiBox(UiOrientation.Vertical)
         {
-            RelWidth = 1,
-            RelHeight = 1,
+            RelWidth = .95f,
+            RelHeight = .95f,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
             Gap = .05f,
         };
         dialog.Add(content);
 
         content.Add(
-            new UiText(font, "New Scene")
+            new UiText(font, "Create new Scene")
             {
-                LayoutWeight = .22f,
-                AlignH = UiAlign.Center,
+                LayoutWeight = .3f,
+                AlignH = UiAlign.Start,
                 AlignV = UiAlign.Center,
                 Scale = .3f,
                 Color = Color.White,
             }
         );
 
+        var nameLine = new UiBox(UiOrientation.Horizontal) { Height = 50, Gap = .05f };
+        content.Add(nameLine);
+
+        var nameText = new UiText(font, "Scene name:")
+        {
+            LayoutWeight = .33f,
+            Scale = .15f,
+            Color = Color.WhiteSmoke,
+        };
+        nameLine.Add(nameText);
+
         var nameEntry = new UiTextEntry(font)
         {
-            LayoutWeight = .22f,
             AlignH = UiAlign.Stretch,
             AlignV = UiAlign.Stretch,
             Scale = .15f,
             TextColor = Color.WhiteSmoke,
-            Placeholder = "Scene name...",
+            Text = "Scene1",
             Padding = 8,
         };
-        content.Add(nameEntry);
+        nameLine.Add(nameEntry);
 
-        content.Add(new UiContainer { LayoutWeight = 1f }); // spacer pushes the buttons to the bottom
+        var infoText = new UiText(font)
+        {
+            LayoutWeight = .2f,
+            AlignH = UiAlign.Center,
+            AlignV = UiAlign.Center,
+            Scale = .15f,
+            Color = Color.Red,
+        };
+        content.Add(infoText);
 
-        var buttons = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .24f, Gap = .05f };
+        var buttons = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .3f, Gap = .05f };
         content.Add(buttons);
 
-        var cancelButton = new UiButton(null, font, "Cancel")
+        var cancelButton = new UiButton(buttonTexture, font, "Cancel")
         {
             LayoutWeight = 1f,
             AlignH = UiAlign.Stretch,
             AlignV = UiAlign.Center,
             LabelScale = .15f,
+            TextureScale = .5f,
             LabelColor = Color.WhiteSmoke,
         };
         cancelButton.Clicked += _ => _screenManager.PopScreen();
         buttons.Add(cancelButton);
 
-        var startButton = new UiButton(null, font, "Start")
+        var startButton = new UiButton(buttonTexture, font, "Start")
         {
             LayoutWeight = 1f,
             AlignH = UiAlign.Stretch,
             AlignV = UiAlign.Center,
             LabelScale = .15f,
+            TextureScale = .5f,
             LabelColor = Color.WhiteSmoke,
         };
         startButton.Clicked += _ =>
         {
-            var name = string.IsNullOrWhiteSpace(nameEntry.Text)
-                ? "Untitled Scene"
-                : nameEntry.Text.Trim();
+            if (string.IsNullOrWhiteSpace(nameEntry.Text))
+            {
+                infoText.Text = "Entry can't be empty.";
+                return;
+            }
+
+            if (_sceneLibrary.Exists(nameEntry.Text))
+            {
+                infoText.Text = "Scene with this name already exists.";
+                return;
+            }
             _screenManager.PopScreen();
-            _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(name)));
+            _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(nameEntry.Text)));
         };
         buttons.Add(startButton);
     }

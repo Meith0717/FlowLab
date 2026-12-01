@@ -33,6 +33,9 @@ public sealed class SceneLibrary
         return Path.Combine(_directoryPath, FileNameFor(sceneName));
     }
 
+    /// <summary>True when a saved scene file with this name already exists.</summary>
+    public bool Exists(string sceneName) => File.Exists(PathFor(sceneName));
+
     public void Save(SceneData sceneData)
     {
         Directory.CreateDirectory(_directoryPath);
