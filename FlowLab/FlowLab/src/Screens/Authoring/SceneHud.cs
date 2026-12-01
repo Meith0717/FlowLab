@@ -20,12 +20,14 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Screens.Authoring;
 
-public class SceneHud(GameServiceContainer appServices, Scene scene)
+public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen sceneScreen)
     : UiScreen(appServices, true, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
+    private readonly SceneScreen _sceneScreen = sceneScreen;
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly MeshManager _meshManager = appServices.GetService<MeshManager>();
+    private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
     private readonly Dictionary<SceneEditor.TransformationMode, UiButton> _modeButtons = [];
 
     private ContentProvider _contentProvider;
@@ -44,8 +46,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         _contentProvider = _appServices.GetService<ContentProvider>();
         _font = _contentProvider.Get<SpriteFont>("defaultFont");
 
+        AddTopBar(_font, _contentProvider);
         AddSidePanel(_font, _contentProvider);
-        AddModeButtons(_font, _contentProvider);
     }
 
     public override void Update(
@@ -57,13 +59,13 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         base.Update(elapsedMilliseconds, inputHandler, uiScale);
 
         foreach (var (mode, button) in _modeButtons)
-            button.LabelColor = mode == scene.SceneEditor.Mode ? Color.Orange : Color.WhiteSmoke;
+            button.TextureIdleColor = mode == scene.SceneEditor.Mode ? Color.Orange : Color.White;
 
-        if (scene.SceneEditor.SelectedIndex != _lastSelectedIndex)
-        {
-            _lastSelectedIndex = scene.SceneEditor.SelectedIndex;
-            RefreshSelectionControls();
-        }
+        if (scene.SceneEditor.SelectedIndex == _lastSelectedIndex)
+            return;
+
+        _lastSelectedIndex = scene.SceneEditor.SelectedIndex;
+        RefreshSelectionControls();
     }
 
     public override void Dispose()
@@ -86,17 +88,19 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
     {
         var panel = new UiContainer
         {
-            RelX = .74f,
-            RelY = .04f,
-            RelWidth = .24f,
-            RelHeight = .88f,
-            BackgroundColor = new Color(30, 30, 55, 220),
+            BackgroundTexture = contentProvider.Get<Texture2D>("sceneEditPanel"),
+            X = 15,
+            Y = 15,
+            Width = 350,
+            Height = 700,
+            Draggable = true,
+            BackgroundColor = new Color(0, 0, 0, 220),
         };
         Root.Add(panel);
 
         var content = new UiBox(UiOrientation.Vertical)
         {
-            RelWidth = .95f,
+            RelWidth = .9f,
             RelHeight = .95f,
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
@@ -109,7 +113,6 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
 
         content.Add(SectionLabel(font, "Placed Meshes"));
         AddSelectionNavRow(content, font, contentProvider);
-        content.Add(SelectionLabel(font));
         AddTypeRow(content, font, contentProvider);
         AddDensityRow(content, font);
         AddReadout(
@@ -136,10 +139,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
                     ? $"Scale        {VectorText(b.Scale)}"
                     : "Scale        -"
         );
+        AddModeButtons(content, contentProvider);
         AddStatsLabel(content, font);
-
-        content.Add(SectionLabel(font, "Sampling"));
-        AddSamplingRow(content, font, contentProvider);
     }
 
     private void AddMeshPickerRow(UiBox content, SpriteFont font, ContentProvider contentProvider)
@@ -181,27 +182,11 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
             IconButton(contentProvider.Get<Texture2D>("arrowL"), scene.SceneEditor.PrevSelection)
         );
         row.Add(
-            IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection)
-        );
-        row.Add(
             IconButton(contentProvider.Get<Texture2D>("trash"), scene.SceneEditor.RemoveSelected)
         );
-    }
-
-    private UiText SelectionLabel(SpriteFont font)
-    {
-        return new UiText(font)
-        {
-            LayoutWeight = .06f,
-            AlignH = UiAlign.Start,
-            AlignV = UiAlign.Center,
-            Scale = .13f,
-            Color = Color.WhiteSmoke,
-            TextProvider = () =>
-                SelectedBlueprint() is { } blueprint
-                    ? $"Selected: {blueprint.MeshId}  ({scene.SceneEditor.SelectedIndex + 1}/{scene.Data.RecipesCount})"
-                    : "Nothing selected",
-        };
+        row.Add(
+            IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection)
+        );
     }
 
     private void AddTypeRow(UiBox content, SpriteFont font, ContentProvider contentProvider)
@@ -264,31 +249,50 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         );
     }
 
-    private void AddSamplingRow(UiBox content, SpriteFont font, ContentProvider contentProvider)
+    private void AddTopBar(SpriteFont font, ContentProvider contentProvider)
     {
-        var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .12f, Gap = .04f };
-        content.Add(row);
-
-        var sampleButton = new UiButton(contentProvider.Get<Texture2D>("build"))
+        var bar = new UiBox(UiOrientation.Horizontal)
         {
+            RelX = 0,
+            RelY = 0,
+            RelWidth = 1,
+            RelHeight = .03f,
+            BackgroundColor = new Color(0, 0, 0),
+            Gap = .01f,
+        };
+        Root.Add(bar);
+
+        AddBarTextButton(bar, font, "Exit", () => _screenManager.PopScreenAndAbove(_sceneScreen));
+        AddBarTextButton(bar, font, "Build", () => _lastBakeCount = scene.Bake());
+        AddBarTextButton(
+            bar,
+            font,
+            "Clear",
+            () =>
+            {
+                scene.ClearBake();
+                _lastBakeCount = 0;
+            }
+        );
+        AddBarTextButton(bar, font, "Save", () => _sceneLibrary.Save(scene.Data));
+        AddBarTextButton(bar, font, "Export", () => { });
+
+        var spacer = new UiContainer { LayoutWeight = 8f };
+        bar.Add(spacer);
+    }
+
+    private void AddBarTextButton(UiBox bar, SpriteFont font, string label, Action onClick)
+    {
+        var button = new UiButton(null, font, label)
+        {
+            LayoutWeight = 1f,
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
-            LabelColor = Color.White,
+            LabelScale = .15f,
+            LabelColor = Color.WhiteSmoke,
         };
-        sampleButton.Clicked += _ => _lastBakeCount = scene.Bake();
-        row.Add(sampleButton);
-
-        var clearButton = new UiButton(contentProvider.Get<Texture2D>("eraser"))
-        {
-            AlignH = UiAlign.Center,
-            AlignV = UiAlign.Center,
-        };
-        clearButton.Clicked += _ =>
-        {
-            scene.ClearBake();
-            _lastBakeCount = 0;
-        };
-        row.Add(clearButton);
+        button.Clicked += _ => onClick();
+        bar.Add(button);
     }
 
     private void RefreshSelectionControls()
@@ -310,7 +314,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         row.Add(
             new UiText(font, label)
             {
-                LayoutWeight = 1f,
+                LayoutWeight = .75f,
                 AlignH = UiAlign.Start,
                 AlignV = UiAlign.Center,
                 Scale = .13f,
@@ -328,9 +332,9 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         {
             LayoutWeight = .06f,
             AlignH = UiAlign.Start,
-            AlignV = UiAlign.Center,
-            Scale = .21f,
-            Color = Color.White,
+            AlignV = UiAlign.Start,
+            Scale = .2f,
+            Color = Color.WhiteSmoke,
         };
     }
 
@@ -371,51 +375,33 @@ public class SceneHud(GameServiceContainer appServices, Scene scene)
         return button;
     }
 
-    private void AddModeButtons(SpriteFont font, ContentProvider contentProvider)
+    private void AddModeButtons(UiBox content, ContentProvider contentProvider)
     {
-        var row = new UiBox(UiOrientation.Horizontal)
-        {
-            RelX = .03f,
-            RelY = .9f,
-            RelWidth = .2f,
-            RelHeight = .05f,
-            Gap = .02f,
-        };
-        Root.Add(row);
+        var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .12f, Gap = .04f };
+        content.Add(row);
 
         AddModeButton(
             row,
-            font,
             contentProvider,
-            "Move",
+            "translate",
             SceneEditor.TransformationMode.Translation
         );
-        AddModeButton(
-            row,
-            font,
-            contentProvider,
-            "Rotate",
-            SceneEditor.TransformationMode.Rotation
-        );
-        AddModeButton(row, font, contentProvider, "Scale", SceneEditor.TransformationMode.Scale);
+        AddModeButton(row, contentProvider, "rotate", SceneEditor.TransformationMode.Rotation);
+        AddModeButton(row, contentProvider, "scale", SceneEditor.TransformationMode.Scale);
     }
 
     private void AddModeButton(
         UiBox row,
-        SpriteFont font,
         ContentProvider contentProvider,
-        string label,
+        string texture,
         SceneEditor.TransformationMode mode
     )
     {
-        var button = new UiButton(contentProvider.Get<Texture2D>("button"), font, label)
+        var button = new UiButton(contentProvider.Get<Texture2D>(texture))
         {
             LayoutWeight = 1f,
-            AlignH = UiAlign.Stretch,
+            AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
-            LabelScale = .15f,
-            TextureScale = .75f,
-            LabelColor = Color.WhiteSmoke,
         };
         button.Clicked += _ => scene.SceneEditor.SetMode(mode);
         _modeButtons[mode] = button;

@@ -15,6 +15,7 @@ using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App;
 using MonoKit.App.Content;
 using MonoKit.App.Core.IO;
+using MonoKit.App.Display;
 using MonoKit.App.Input.Listeners;
 
 namespace FlowLab;
@@ -60,6 +61,7 @@ public class FlowLab : Game
         _appHost.ScreenManager.AddScreen(new MainMenu(Services));
 
         _appHost.DisplayController.ApplyRefreshRate(60, true);
+        _appHost.DisplayController.ApplyMode(WindowMode.Borderless);
     }
 
     protected override void LoadContent()
@@ -76,12 +78,14 @@ public class FlowLab : Game
     protected override void Update(GameTime gameTime)
     {
         _appHost.Update(gameTime, GraphicsDevice);
+        if (_appHost.InputHandler.HasAction((byte)ActionTypes.Escape))
+            _appHost.ScreenManager.Exit();
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.LightSlateGray);
+        GraphicsDevice.Clear(Color.DodgerBlue);
         _appHost.Draw(gameTime, GraphicsDevice, _spriteBatch);
         base.Draw(gameTime);
     }

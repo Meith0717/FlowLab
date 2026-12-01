@@ -28,9 +28,11 @@ public class Scene(
     public readonly SceneEditor SceneEditor = new(data);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
     private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);
+    private readonly GridRenderer _gridRenderer = new(graphics);
 
     public void Dispose()
     {
+        _gridRenderer.Dispose();
         _sceneRenderer.Dispose();
         _sceneGizmo.Dispose();
         GC.SuppressFinalize(this);
@@ -54,6 +56,7 @@ public class Scene(
 
     public void Draw(Camera3D camera)
     {
+        _gridRenderer.Draw(camera);
         _sceneGizmo.Draw(camera);
         _sceneRenderer.Draw(camera, Data, SceneEditor);
     }

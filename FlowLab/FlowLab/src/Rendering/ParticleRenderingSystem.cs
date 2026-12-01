@@ -100,7 +100,7 @@ public class ParticleRenderingSystem : IDrawSystem, IUpdateSystem
         GraphicsDevice graphicsDevice
     )
     {
-        graphicsDevice.Clear(Color.SlateGray);
+        graphicsDevice.Clear(new Color(50, 50, 50));
 
         if (_particleCount == 0)
             return;

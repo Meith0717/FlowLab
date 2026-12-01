@@ -54,16 +54,13 @@ public class SceneScreen : GameScreen
     public override void Initialize()
     {
         base.Initialize();
-        _screenManager.AddScreen(new SceneHud(_services, _scene));
+        _screenManager.AddScreen(new SceneHud(_services, _scene, this));
     }
 
     public override void Update(double elapsedMs, InputHandler inputHandler, float uiScale)
     {
         if (inputHandler.HasAction((byte)ActionTypes.Escape))
-        {
             _screenManager.PopScreenAndAbove(this);
-            _services.GetService<SceneLibrary>().Save(_sceneData);
-        }
 
         base.Update(elapsedMs, inputHandler, uiScale);
         _scene.Update(Host.Camera3D!);
@@ -80,7 +77,6 @@ public class SceneScreen : GameScreen
     public override void Dispose()
     {
         base.Dispose();
-        _services.GetService<SceneLibrary>()?.Save(_sceneData);
         _scene.Dispose();
     }
 }
