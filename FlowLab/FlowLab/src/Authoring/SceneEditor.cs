@@ -52,14 +52,22 @@ public class SceneEditor(SceneData data)
         return true;
     }
 
+    public void Select(int index)
+    {
+        SelectedIndex = data.RecipesCount == 0 ? -1 : Math.Clamp(index, -1, data.RecipesCount - 1);
+    }
+
+    public void Remove(MeshRecipe meshRecipe)
+    {
+        if (!data.RemoveRecipe(meshRecipe))
+            return;
+        SelectedIndex = Math.Min(SelectedIndex, data.RecipesCount - 1);
+    }
+
     public void RemoveSelected()
     {
-        if (SelectedIndex < 0 || SelectedIndex >= data.RecipesCount)
-            return;
-
-        var meshRecipe = data.Recipes[SelectedIndex];
-        data.RemoveRecipe(meshRecipe);
-        SelectedIndex = Math.Min(SelectedIndex, data.RecipesCount - 1);
+        if (TryGetSelected(out var meshRecipe))
+            Remove(meshRecipe);
     }
 
     public void NextSelection()
@@ -129,15 +137,6 @@ public class SceneEditor(SceneData data)
             1f - 2f * (quaternion.X * quaternion.X + quaternion.Z * quaternion.Z)
         );
         return new Vector3(pitch, yaw, roll);
-    }
-
-    public void CycleSelectedParticleType()
-    {
-        if (!TryGetSelected(out var blueprint))
-            return;
-
-        var types = Enum.GetValues<ParticleType>();
-        blueprint.ParticleType = types[((int)blueprint.ParticleType + 1) % types.Length];
     }
 
 }

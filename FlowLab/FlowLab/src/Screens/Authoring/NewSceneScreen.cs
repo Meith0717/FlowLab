@@ -7,7 +7,6 @@
 using FlowLab.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;

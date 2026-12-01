@@ -86,6 +86,8 @@ internal static class MeshLoader
         var outTexCoords = new List<Vector2>();
         var vertexCache = new Dictionary<(int v, int t, int n), int>();
 
+        Normalize(positions);
+
         foreach (var faceTokens in faces)
         {
             if (faceTokens.Length < 3)
@@ -141,6 +143,29 @@ internal static class MeshLoader
     {
         var idx = int.Parse(token, CultureInfo.InvariantCulture);
         return idx > 0 ? idx - 1 : count + idx;
+    }
+
+    // Recenters the positions at the origin and scales them uniformly so the
+    // largest bounding-box extent spans [-1, 1], matching the unit-sized Shapes.
+    private static void Normalize(List<Vector3> positions)
+    {
+        if (positions.Count == 0)
+            return;
+
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        foreach (var position in positions)
+        {
+            min = Vector3.Min(min, position);
+            max = Vector3.Max(max, position);
+        }
+
+        var center = (min + max) / 2f;
+        var maxExtent = MathF.Max(max.X - min.X, MathF.Max(max.Y - min.Y, max.Z - min.Z));
+        var scale = 2f / MathF.Max(maxExtent, 1e-6f);
+
+        for (var i = 0; i < positions.Count; i++)
+            positions[i] = (positions[i] - center) * scale;
     }
 
     private static (int v, int t, int n) ParseFaceVertex(
