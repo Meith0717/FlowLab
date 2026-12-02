@@ -12,6 +12,7 @@ using FlowLab.Configs;
 using FlowLab.Core;
 using FlowLab.Geometry.Meshes;
 using FlowLab.Rendering;
+using FlowLab.Screens.Widgets;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
@@ -37,6 +38,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
     private UiVariableSelector<ParticleType> _typeSelector;
     private UiTextEntry _densityEntry;
     private Texture2D _panelTexture;
+    private TopBarWidget _topBar;
     private int _lastSelectedIndex = -2;
 
     private int _lastBakeCount;
@@ -50,7 +52,27 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         var graphics = _appServices.GetService<GraphicsDevice>();
         _panelTexture = ProceduralTextures.RoundedRect(graphics, 350, 700, 12);
 
-        AddTopBar(_font, _contentProvider);
+        _topBar = new TopBarWidget(appServices, out var bar);
+        Root.Add(bar);
+
+        var fileMenu = _topBar.AddMenu("File");
+        fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
+        fileMenu.AddEntry("Settings", () => _screenManager.AddScreen(new SettingsScreen(appServices)));
+
+        var sceneMenu = _topBar.AddMenu("Scene");
+        sceneMenu.AddEntry("Build", () => _lastBakeCount = scene.Bake());
+        sceneMenu.AddEntry(
+            "Clear",
+            () =>
+            {
+                scene.ClearBake();
+                _lastBakeCount = 0;
+            }
+        );
+        sceneMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
+        sceneMenu.AddEntry("Export", () => { });
+        _topBar.AddSpacer(13f);
+
         AddSidePanel(_font, _contentProvider);
     }
 
@@ -74,6 +96,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
     public override void Dispose()
     {
+        _topBar.Dispose();
         _panelTexture.Dispose();
         _screenManager.EffectEnabled = true;
         base.Dispose();
@@ -253,58 +276,6 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
                     $"Blueprints: {scene.Data.RecipesCount}   Particles: {FormatCount(_lastBakeCount)}",
             }
         );
-    }
-
-    private void AddTopBar(SpriteFont font, ContentProvider contentProvider)
-    {
-        var bar = new UiBox(UiOrientation.Horizontal)
-        {
-            RelX = 0,
-            RelY = 0,
-            RelWidth = 1,
-            Height = ScreenConfig.TopBarHeight,
-            BackgroundColor = ScreenConfig.TopBarColor,
-            Gap = .01f,
-        };
-        Root.Add(bar);
-
-        AddBarTextButton(bar, font, "Exit", () => _screenManager.PopScreenAndAbove(sceneScreen));
-        AddBarTextButton(
-            bar,
-            font,
-            "Settings",
-            () => _screenManager.AddScreen(new SettingsScreen(appServices))
-        );
-        AddBarTextButton(bar, font, "Build", () => _lastBakeCount = scene.Bake());
-        AddBarTextButton(
-            bar,
-            font,
-            "Clear",
-            () =>
-            {
-                scene.ClearBake();
-                _lastBakeCount = 0;
-            }
-        );
-        AddBarTextButton(bar, font, "Save", () => _sceneLibrary.Save(scene.Data));
-        AddBarTextButton(bar, font, "Export", () => { });
-
-        var spacer = new UiContainer { LayoutWeight = 20f };
-        bar.Add(spacer);
-    }
-
-    private void AddBarTextButton(UiBox bar, SpriteFont font, string label, Action onClick)
-    {
-        var button = new UiButton(null, font, label)
-        {
-            LayoutWeight = 1f,
-            AlignH = UiAlign.Center,
-            AlignV = UiAlign.Center,
-            LabelScale = .15f,
-            LabelColor = Color.WhiteSmoke,
-        };
-        button.Clicked += _ => onClick();
-        bar.Add(button);
     }
 
     private void RefreshSelectionControls()

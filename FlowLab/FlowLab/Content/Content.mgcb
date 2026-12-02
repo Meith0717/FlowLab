@@ -190,6 +190,18 @@
 /processorParam:TextureFormat=Color
 /build:textures/export.png
 
+#begin textures/export.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/export.png
+
 #begin textures/minus.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -298,6 +310,18 @@
 /processorParam:TextureFormat=Color
 /build:textures/save.png
 
+#begin textures/save.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/save.png
+
 #begin textures/scale.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -393,6 +417,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:textures/transparent32x32.png
+
+#begin textures/transparent32x96.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:textures/transparent32x96.png
 
 #begin textures/trash.png
 /importer:TextureImporter

@@ -22,6 +22,6 @@ public static class ScreenConfig
     public const float UiBaseWidth = 1920f;
     public const float UiBaseHeight = 1080f;
 
-    public const int TopBarHeight = 25;
+    public const int TopBarHeight = 30;
     public static readonly Color TopBarColor = new(14, 16, 20);
 }

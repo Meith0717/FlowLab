@@ -5,10 +5,11 @@
 // all output reviewed and adapted by the author.
 
 using System;
+using FlowLab.Configs;
+using FlowLab.Screens.Widgets;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
-using FlowLab.Configs;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
 
@@ -19,6 +20,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
     private ContentProvider _contentProvider;
     private SpriteFont _defaultFont;
     private SavedSceneWidget _sceneWidget;
+    private TopBarWidget _topBar;
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
 
     public override void Initialize()
@@ -28,39 +30,12 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 
         Root.BackgroundColor = ScreenConfig.PanelLayer1;
 
-        var topBar = new UiBox(UiOrientation.Horizontal)
-        {
-            BackgroundColor = ScreenConfig.TopBarColor,
-            AlignV = UiAlign.Start,
-            AlignH = UiAlign.Start,
-            Height = ScreenConfig.TopBarHeight,
-            RelWidth = 1f,
-        };
+        _topBar = new TopBarWidget(appServices, out var topBar);
         Root.Add(topBar);
 
-        var exitButton = new UiButton(null, _defaultFont, "Exit")
-        {
-            LayoutWeight = .08f,
-            AlignH = UiAlign.Center,
-            AlignV = UiAlign.Center,
-            LabelScale = .15f,
-            LabelColor = Color.WhiteSmoke,
-        };
-        exitButton.Clicked += _ => _screenManager.Exit();
-        topBar.Add(exitButton);
-
-        var settingsButton = new UiButton(null, _defaultFont, "Settings")
-        {
-            LayoutWeight = .08f,
-            AlignH = UiAlign.Center,
-            AlignV = UiAlign.Center,
-            LabelScale = .15f,
-            LabelColor = Color.WhiteSmoke,
-        };
-        settingsButton.Clicked += _ => _screenManager.AddScreen(new SettingsScreen(appServices));
-        topBar.Add(settingsButton);
-
-        topBar.Add(new UiContainer { LayoutWeight = 1f });
+        _topBar.AddButton("Exit", () => _screenManager.Exit());
+        _topBar.AddButton("Settings", () => _screenManager.AddScreen(new SettingsScreen(appServices)));
+        _topBar.AddSpacer(1f);
 
         var rootBox = new UiBox(UiOrientation.Vertical)
         {
@@ -98,6 +73,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 
     public override void Dispose()
     {
+        _topBar.Dispose();
         _sceneWidget.Dispose();
         GC.SuppressFinalize(this);
         base.Dispose();
