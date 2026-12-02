@@ -38,7 +38,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
             "Settings",
             () => _screenManager.AddScreen(new SettingsScreen(appServices))
         );
-        _topBar.AddSpacer(13f);
+        _topBar.AddSpacer(17f);
 
         var rootBox = new UiBox(UiOrientation.Vertical)
         {

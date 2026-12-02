@@ -28,7 +28,7 @@ public class SceneScreen : GameScreen
 {
     private static readonly SimConfig Config = new(1);
 
-    private readonly Scene _scene;
+    private readonly SceneHost _sceneHost;
     private readonly SceneData _sceneData;
     private readonly ScreenManager _screenManager;
     private readonly GameServiceContainer _services;
@@ -42,7 +42,7 @@ public class SceneScreen : GameScreen
         meshManager.LoadContent();
 
         _sceneData = sceneData ?? new SceneData("Untitled Scene");
-        _scene = new Scene(graphics, Host.World, Config, meshManager, _sceneData);
+        _sceneHost = new SceneHost(graphics, Host.World, Config, meshManager, _sceneData);
         _screenManager = services.GetService<ScreenManager>();
         _services = services;
 
@@ -57,7 +57,7 @@ public class SceneScreen : GameScreen
     public override void Initialize()
     {
         base.Initialize();
-        _screenManager.AddScreen(new SceneHud(_services, _scene, this));
+        _screenManager.AddScreen(new SceneHud(_services, _sceneHost, this));
     }
 
     public override void Update(double elapsedMs, InputHandler inputHandler, float uiScale)
@@ -66,7 +66,7 @@ public class SceneScreen : GameScreen
             _screenManager.PopScreenAndAbove(this);
 
         base.Update(elapsedMs, inputHandler, uiScale);
-        _scene.Update(Host.Camera3D!);
+        _sceneHost.Update(Host.Camera3D!);
     }
 
     public override void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
@@ -74,12 +74,12 @@ public class SceneScreen : GameScreen
         base.Draw(spriteBatch, graphicsDevice);
 
         var camera3D = Host.Camera3D!;
-        _scene.Draw(camera3D);
+        _sceneHost.Draw(camera3D);
     }
 
     public override void Dispose()
     {
         base.Dispose();
-        _scene.Dispose();
+        _sceneHost.Dispose();
     }
 }

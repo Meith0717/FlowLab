@@ -23,8 +23,11 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace FlowLab.Screens.Authoring;
 
-public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen sceneScreen)
-    : UiScreen(appServices, true, true)
+public class SceneHud(
+    GameServiceContainer appServices,
+    SceneHost sceneHost,
+    SceneScreen sceneScreen
+) : UiScreen(appServices, true, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
@@ -57,7 +60,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
         var fileMenu = _topBar.AddMenu("Scene");
         fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
-        fileMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
+        fileMenu.AddEntry("Save", () => _sceneLibrary.Save(sceneHost.Data));
         fileMenu.AddEntry(
             "Settings",
             () => _screenManager.AddScreen(new SettingsScreen(appServices))
@@ -65,12 +68,12 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         fileMenu.AddEntry("Export", () => { });
 
         var particleMenu = _topBar.AddMenu("Particles");
-        particleMenu.AddEntry("Build", () => _lastBakeCount = scene.Bake());
+        particleMenu.AddEntry("Build", () => _lastBakeCount = sceneHost.Bake());
         particleMenu.AddEntry(
             "Clear",
             () =>
             {
-                scene.ClearBake();
+                sceneHost.ClearBake();
                 _lastBakeCount = 0;
             }
         );
@@ -88,12 +91,13 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         base.Update(elapsedMilliseconds, inputHandler, uiScale);
 
         foreach (var (mode, button) in _modeButtons)
-            button.TextureIdleColor = mode == scene.SceneEditor.Mode ? Color.Orange : Color.White;
+            button.TextureIdleColor =
+                mode == sceneHost.SceneEditor.Mode ? Color.Orange : Color.White;
 
-        if (scene.SceneEditor.SelectedIndex == _lastSelectedIndex)
+        if (sceneHost.SceneEditor.SelectedIndex == _lastSelectedIndex)
             return;
 
-        _lastSelectedIndex = scene.SceneEditor.SelectedIndex;
+        _lastSelectedIndex = sceneHost.SceneEditor.SelectedIndex;
         RefreshSelectionControls();
     }
 
@@ -107,7 +111,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
     private MeshRecipe SelectedBlueprint()
     {
-        return scene.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
+        return sceneHost.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
     }
 
     private static string VectorText(Vector3 vector)
@@ -200,7 +204,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             AlignV = UiAlign.Center,
         };
         addButton.Clicked += _ =>
-            scene.SceneEditor.AddBlueprint(_meshSelector.Value, ParticleType.Fluid);
+            sceneHost.SceneEditor.AddBlueprint(_meshSelector.Value, ParticleType.Fluid);
         row.Add(addButton);
     }
 
@@ -210,13 +214,22 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         content.Add(row);
 
         row.Add(
-            IconButton(contentProvider.Get<Texture2D>("arrowL"), scene.SceneEditor.PrevSelection)
+            IconButton(
+                contentProvider.Get<Texture2D>("arrowL"),
+                sceneHost.SceneEditor.PrevSelection
+            )
         );
         row.Add(
-            IconButton(contentProvider.Get<Texture2D>("trash"), scene.SceneEditor.RemoveSelected)
+            IconButton(
+                contentProvider.Get<Texture2D>("trash"),
+                sceneHost.SceneEditor.RemoveSelected
+            )
         );
         row.Add(
-            IconButton(contentProvider.Get<Texture2D>("arrowR"), scene.SceneEditor.NextSelection)
+            IconButton(
+                contentProvider.Get<Texture2D>("arrowR"),
+                sceneHost.SceneEditor.NextSelection
+            )
         );
     }
 
@@ -235,7 +248,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         };
         _typeSelector.ValueChanged += type =>
         {
-            if (scene.SceneEditor.TryGetSelected(out var blueprint))
+            if (sceneHost.SceneEditor.TryGetSelected(out var blueprint))
                 blueprint.ParticleType = type;
         };
         content.Add(Row(font, "Type", _typeSelector));
@@ -259,7 +272,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
                 || density <= 0
             )
                 return;
-            if (scene.SceneEditor.TryGetSelected(out var blueprint))
+            if (sceneHost.SceneEditor.TryGetSelected(out var blueprint))
                 blueprint.RestDensity = density;
         };
         content.Add(Row(font, "Density:", _densityEntry));
@@ -276,14 +289,14 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
                 Scale = .13f,
                 Color = new Color(255, 255, 255, 160),
                 TextProvider = () =>
-                    $"Blueprints: {scene.Data.RecipesCount}   Particles: {FormatCount(_lastBakeCount)}",
+                    $"Blueprints: {sceneHost.Data.RecipesCount}   Particles: {FormatCount(_lastBakeCount)}",
             }
         );
     }
 
     private void RefreshSelectionControls()
     {
-        if (!scene.SceneEditor.TryGetSelected(out var blueprint))
+        if (!sceneHost.SceneEditor.TryGetSelected(out var blueprint))
         {
             _typeSelector.Disabled = true;
             return;
@@ -387,7 +400,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
         };
-        button.Clicked += _ => scene.SceneEditor.SetMode(mode);
+        button.Clicked += _ => sceneHost.SceneEditor.SetMode(mode);
         _modeButtons[mode] = button;
         row.Add(button);
     }

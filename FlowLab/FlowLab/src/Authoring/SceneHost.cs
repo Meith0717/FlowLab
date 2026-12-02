@@ -14,7 +14,7 @@ using MonoKit.Game.Camera;
 
 namespace FlowLab.Authoring;
 
-public class Scene(
+public class SceneHost(
     GraphicsDevice graphics,
     World world,
     SimConfig config,

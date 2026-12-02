@@ -37,7 +37,7 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
         ModifiedAt = DateTime.UtcNow;
     }
 
-    internal void RestoreTimestamps(DateTime createdAt, DateTime modifiedAt)
+    public void RestoreTimestamps(DateTime createdAt, DateTime modifiedAt)
     {
         CreatedAt = createdAt;
         ModifiedAt = modifiedAt;
