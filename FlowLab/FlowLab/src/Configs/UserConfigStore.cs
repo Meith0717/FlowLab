@@ -18,7 +18,7 @@ public class UserConfigStore(string filePath)
         WriteIndented = true,
     };
 
-    public UserConfig Config { get; private set; } = Load(filePath);
+    public UserConfig Config { get; } = Load(filePath);
 
     public void Save()
     {
@@ -29,9 +29,7 @@ public class UserConfigStore(string filePath)
     {
         try
         {
-            var config = JsonSerializer.Deserialize<UserConfig>(
-                File.ReadAllText(filePath)
-            );
+            var config = JsonSerializer.Deserialize<UserConfig>(File.ReadAllText(filePath));
             if (config is { Version: UserConfig.FormatVersion })
                 return config;
         }
@@ -40,6 +38,7 @@ public class UserConfigStore(string filePath)
         {
             // Fall through to defaults: a broken config never blocks the app.
         }
+
         return new UserConfig();
     }
 }

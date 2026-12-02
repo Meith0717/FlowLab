@@ -1,4 +1,4 @@
-// FlowLab - Scene.cs
+// FlowLab - SceneHost.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -27,9 +27,9 @@ public class SceneHost(
     public readonly SceneData Data = data;
     public readonly SceneBaker SceneBaker = new(meshManager);
     public readonly SceneEditor SceneEditor = new(data);
+    private readonly GridRenderer _gridRenderer = new(graphics);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
     private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);
-    private readonly GridRenderer _gridRenderer = new(graphics);
 
     public void Dispose()
     {

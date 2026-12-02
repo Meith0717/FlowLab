@@ -17,10 +17,10 @@ namespace FlowLab.Screens.Widgets;
 /// <summary>App-menu bar. AddButton appends left-aligned text buttons; AddSpacer pushes the rest.</summary>
 public class TopBarWidget : IDisposable
 {
+    private readonly UiBox _bar;
     private readonly ContentProvider _contentProvider;
     private readonly Texture2D _itemTexture;
     private readonly Texture2D _popupTexture;
-    private readonly UiBox _bar;
 
     public TopBarWidget(GameServiceContainer appServices, out UiBox bar)
     {
@@ -38,6 +38,13 @@ public class TopBarWidget : IDisposable
             Gap = .01f,
         };
         bar = _bar;
+    }
+
+    public void Dispose()
+    {
+        _itemTexture.Dispose();
+        _popupTexture.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     public UiButton AddButton(string label, Action onClick)
@@ -85,12 +92,5 @@ public class TopBarWidget : IDisposable
     public void AddSpacer(float weight)
     {
         _bar.Add(new UiContainer { LayoutWeight = weight });
-    }
-
-    public void Dispose()
-    {
-        _itemTexture.Dispose();
-        _popupTexture.Dispose();
-        GC.SuppressFinalize(this);
     }
 }

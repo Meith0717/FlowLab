@@ -20,8 +20,8 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
 {
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
-    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
+    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private Texture2D _bgTexture;
 
     public override void Initialize()
@@ -133,6 +133,7 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
                 infoText.Text = "Scene with this name already exists.";
                 return;
             }
+
             _screenManager.PopScreen();
             _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(nameEntry.Text)));
         };

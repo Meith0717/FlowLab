@@ -44,30 +44,23 @@ public sealed class SceneGizmo : IDisposable
 
     private readonly BasicEffect _effect;
     private readonly GraphicsDevice _graphics;
-    private readonly DynamicVertexBuffer _vertexBuffer;
-    private readonly VertexPositionColor[] _vertices = new VertexPositionColor[VertexCapacity];
 
     // ------------------------------------------------------------------ config
 
     private readonly float _snapSize;
+    private readonly DynamicVertexBuffer _vertexBuffer;
+    private readonly VertexPositionColor[] _vertices = new VertexPositionColor[VertexCapacity];
+    private float _accumulatedAngle;
 
     // ------------------------------------------------------------ frame state
 
     private Handle _active = Handle.None;
-    private float _accumulatedAngle;
     private float _appliedAngle;
     private float _arrowLength;
     private float _cameraDistance;
     private Vector3 _center;
     private SceneEditor _editor;
     private float _focalPixels = 1;
-    private bool _hasTarget;
-    private Handle _hover = Handle.None;
-    private float _lastRingAngle;
-    private SceneObject _sceneObject;
-    private SceneEditor.TransformationMode _mode;
-    private float _ringRadius;
-    private bool _wasLeftDown;
 
     // -------------------------------------------------------------- drag state
 
@@ -77,7 +70,14 @@ public sealed class SceneGizmo : IDisposable
     private float _grabRadialDistance;
     private System.Numerics.Vector3 _grabScale;
     private System.Numerics.Vector3 _grabTranslation;
+    private bool _hasTarget;
+    private Handle _hover = Handle.None;
+    private float _lastRingAngle;
+    private SceneEditor.TransformationMode _mode;
+    private float _ringRadius;
     private Vector3 _scalePlaneNormal;
+    private SceneObject _sceneObject;
+    private bool _wasLeftDown;
 
     public SceneGizmo(GraphicsDevice graphics, float snapSize)
     {
@@ -349,11 +349,13 @@ public sealed class SceneGizmo : IDisposable
             _grabAxisT = lineT;
     }
 
-    private float ScaleFactor(float dragDistance, float grabDistance) =>
-        MathF.Max(
+    private float ScaleFactor(float dragDistance, float grabDistance)
+    {
+        return MathF.Max(
             dragDistance / MathF.Max(grabDistance, ScaleDragDamping * _arrowLength),
             MinScaleFactor
         );
+    }
 
     private void UpdateDrag(Ray ray, Camera3D camera)
     {

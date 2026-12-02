@@ -25,9 +25,9 @@ public class SettingsScreen(GameServiceContainer appServices) : UiScreen(appServ
 
     private readonly GameServiceContainer _appServices = appServices;
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
+    private readonly DisplayController _display = appServices.GetService<DisplayController>();
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly UserConfigStore _userConfigStore = appServices.GetService<UserConfigStore>();
-    private readonly DisplayController _display = appServices.GetService<DisplayController>();
     private Texture2D _bgTexture;
 
     public override void Initialize()

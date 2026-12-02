@@ -1,4 +1,4 @@
-// FlowLab - Mesh.cs
+// FlowLab.Core - Mesh.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;

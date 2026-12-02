@@ -17,11 +17,11 @@ namespace FlowLab.Screens;
 
 public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
 {
+    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private ContentProvider _contentProvider;
     private SpriteFont _defaultFont;
     private SavedSceneWidget _sceneWidget;
     private TopBarWidget _topBar;
-    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
 
     public override void Initialize()
     {

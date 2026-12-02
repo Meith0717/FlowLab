@@ -23,13 +23,13 @@ public class SavedSceneWidget : IDisposable
     private const int RowHeightPx = 60;
 
     private readonly GameServiceContainer _appServices;
-    private readonly UiScrollArea _sceneList;
-    private readonly SceneLibrary _sceneLibrary;
-    private readonly SpriteFont _font;
     private readonly ContentProvider _contentProvider;
-    private readonly ScreenManager _screenManager;
+    private readonly SpriteFont _font;
     private readonly Texture2D _panelTexture;
     private readonly Texture2D _rowTexture;
+    private readonly SceneLibrary _sceneLibrary;
+    private readonly UiScrollArea _sceneList;
+    private readonly ScreenManager _screenManager;
 
     public SavedSceneWidget(GameServiceContainer appServices, out UiContainer panel)
     {
@@ -93,6 +93,13 @@ public class SavedSceneWidget : IDisposable
         panelContent.Add(_sceneList);
 
         BuildSceneList();
+    }
+
+    public void Dispose()
+    {
+        _rowTexture.Dispose();
+        _panelTexture.Dispose();
+        _sceneLibrary.OnRefresh -= BuildSceneList;
     }
 
     public void BuildSceneList()
@@ -196,12 +203,5 @@ public class SavedSceneWidget : IDisposable
         hBox.Add(openButton);
 
         return hBox;
-    }
-
-    public void Dispose()
-    {
-        _rowTexture.Dispose();
-        _panelTexture.Dispose();
-        _sceneLibrary.OnRefresh -= BuildSceneList;
     }
 }

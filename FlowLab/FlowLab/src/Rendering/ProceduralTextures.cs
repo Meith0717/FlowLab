@@ -21,22 +21,20 @@ public static class ProceduralTextures
 
         var pixels = new Color[width * height];
         for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
         {
-            for (var x = 0; x < width; x++)
-            {
-                var px = x + 0.5f - width * 0.5f;
-                var py = y + 0.5f - height * 0.5f;
-                var qx = MathF.Abs(px) - width * 0.5f + radius;
-                var qy = MathF.Abs(py) - height * 0.5f + radius;
-                var outsideX = MathF.Max(qx, 0);
-                var outsideY = MathF.Max(qy, 0);
-                var distance =
-                    MathF.Min(MathF.Max(qx, qy), 0)
-                    + MathF.Sqrt(outsideX * outsideX + outsideY * outsideY)
-                    - radius;
-                var coverage = Math.Clamp(0.5f - distance, 0f, 1f);
-                pixels[y * width + x] = Color.White * coverage;
-            }
+            var px = x + 0.5f - width * 0.5f;
+            var py = y + 0.5f - height * 0.5f;
+            var qx = MathF.Abs(px) - width * 0.5f + radius;
+            var qy = MathF.Abs(py) - height * 0.5f + radius;
+            var outsideX = MathF.Max(qx, 0);
+            var outsideY = MathF.Max(qy, 0);
+            var distance =
+                MathF.Min(MathF.Max(qx, qy), 0)
+                + MathF.Sqrt(outsideX * outsideX + outsideY * outsideY)
+                - radius;
+            var coverage = Math.Clamp(0.5f - distance, 0f, 1f);
+            pixels[y * width + x] = Color.White * coverage;
         }
 
         var texture = new Texture2D(graphics, width, height);

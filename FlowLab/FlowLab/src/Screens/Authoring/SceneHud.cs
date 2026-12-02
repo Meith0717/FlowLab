@@ -31,21 +31,21 @@ public class SceneHud(
 ) : UiScreen(appServices, true, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
-    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly MeshManager _meshManager = appServices.GetService<MeshManager>();
-    private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
     private readonly Dictionary<SceneEditor.TransformationMode, UiButton> _modeButtons = [];
+    private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
+    private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
 
     private ContentProvider _contentProvider;
-    private SpriteFont _font;
-    private UiVariableSelector<string> _meshSelector;
-    private UiVariableSelector<ParticleType> _typeSelector;
     private UiTextEntry _densityEntry;
-    private Texture2D _panelTexture;
-    private TopBarWidget _topBar;
-    private int _lastSelectedIndex = -2;
+    private SpriteFont _font;
 
     private int _lastBakeCount;
+    private int _lastSelectedIndex = -2;
+    private UiVariableSelector<string> _meshSelector;
+    private Texture2D _panelTexture;
+    private TopBarWidget _topBar;
+    private UiVariableSelector<ParticleType> _typeSelector;
 
     public override void Initialize()
     {

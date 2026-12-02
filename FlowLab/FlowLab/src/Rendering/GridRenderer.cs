@@ -18,11 +18,11 @@ public class GridRenderer : IDisposable
     private const float Extent = 200f;
     private const float Spacing = 5f;
     private static readonly Color LineColor = Color.Gray;
+    private readonly BasicEffect _effect;
 
     private readonly GraphicsDevice _graphics;
-    private readonly BasicEffect _effect;
-    private readonly VertexBuffer _vertexBuffer;
     private readonly int _lineCount;
+    private readonly VertexBuffer _vertexBuffer;
 
     public GridRenderer(GraphicsDevice graphics)
     {
@@ -46,16 +46,24 @@ public class GridRenderer : IDisposable
         };
     }
 
+    public void Dispose()
+    {
+        _vertexBuffer.Dispose();
+        _effect.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
     private static VertexPositionColor[] BuildVertices()
     {
         var lines = new List<VertexPositionColor>();
         for (var c = -Extent; c <= Extent + Spacing * 0.5f; c += Spacing)
         {
-            lines.Add(new(new Vector3(-Extent, 0, c), LineColor));
-            lines.Add(new(new Vector3(Extent, 0, c), LineColor));
-            lines.Add(new(new Vector3(c, 0, -Extent), LineColor));
-            lines.Add(new(new Vector3(c, 0, Extent), LineColor));
+            lines.Add(new VertexPositionColor(new Vector3(-Extent, 0, c), LineColor));
+            lines.Add(new VertexPositionColor(new Vector3(Extent, 0, c), LineColor));
+            lines.Add(new VertexPositionColor(new Vector3(c, 0, -Extent), LineColor));
+            lines.Add(new VertexPositionColor(new Vector3(c, 0, Extent), LineColor));
         }
+
         return [.. lines];
     }
 
@@ -79,12 +87,5 @@ public class GridRenderer : IDisposable
             pass.Apply();
             _graphics.DrawPrimitives(PrimitiveType.LineList, 0, _lineCount);
         }
-    }
-
-    public void Dispose()
-    {
-        _vertexBuffer.Dispose();
-        _effect.Dispose();
-        GC.SuppressFinalize(this);
     }
 }

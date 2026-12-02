@@ -1,4 +1,4 @@
-// FlowLab - SceneData.cs
+// FlowLab.Core - SceneData.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -10,19 +10,19 @@ namespace FlowLab.Core.Scenes;
 
 public class SceneData(string name) : IEnumerable<SceneObject>
 {
-    private readonly List<SceneObject> _meshRecipes = [];
+    private readonly List<SceneObject> _sceneObject = [];
 
     public string Name { get; } = name;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime ModifiedAt { get; private set; } = DateTime.UtcNow;
 
-    public int RecipesCount => _meshRecipes.Count;
+    public int RecipesCount => _sceneObject.Count;
 
-    public IReadOnlyList<SceneObject> Recipes => _meshRecipes;
+    public IReadOnlyList<SceneObject> Recipes => _sceneObject;
 
     public IEnumerator<SceneObject> GetEnumerator()
     {
-        return _meshRecipes.GetEnumerator();
+        return _sceneObject.GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
@@ -43,13 +43,13 @@ public class SceneData(string name) : IEnumerable<SceneObject>
 
     public void AddRecipe(SceneObject recipe)
     {
-        _meshRecipes.Add(recipe);
+        _sceneObject.Add(recipe);
         Touch();
     }
 
     public bool RemoveRecipe(SceneObject recipe)
     {
-        var removed = _meshRecipes.Remove(recipe);
+        var removed = _sceneObject.Remove(recipe);
         if (removed)
             Touch();
         return removed;

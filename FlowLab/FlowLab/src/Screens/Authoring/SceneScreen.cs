@@ -6,7 +6,6 @@
 
 #nullable enable
 
-using FlowLab.Configs;
 using FlowLab.Core.Configs;
 using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Core.Scenes;
@@ -15,9 +14,7 @@ using FlowLab.Rendering;
 using FlowLab.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using MonoGame.Framework.Content;
 using MonoKit.App.Content;
-using MonoKit.App.Display;
 using MonoKit.App.Input;
 using MonoKit.App.Screens;
 using MonoKit.Game;
@@ -28,9 +25,9 @@ namespace FlowLab.Screens.Authoring;
 public class SceneScreen : GameScreen
 {
     private static readonly SimConfig Config = new(1);
+    private readonly SceneData _sceneData;
 
     private readonly SceneHost _sceneHost;
-    private readonly SceneData _sceneData;
     private readonly ScreenManager _screenManager;
     private readonly GameServiceContainer _services;
 

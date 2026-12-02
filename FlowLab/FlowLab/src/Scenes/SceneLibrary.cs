@@ -18,7 +18,6 @@ public sealed class SceneLibrary
     private readonly string _directoryPath;
     private readonly List<Entry> _entries = [];
     private readonly MeshManager _meshManager;
-    public Action OnRefresh { get; set; }
 
     public SceneLibrary(string directoryPath, MeshManager meshManager)
     {
@@ -26,6 +25,8 @@ public sealed class SceneLibrary
         _meshManager = meshManager;
         Refresh();
     }
+
+    public Action OnRefresh { get; set; }
 
     public IReadOnlyList<Entry> Entries => _entries;
 
@@ -35,7 +36,10 @@ public sealed class SceneLibrary
     }
 
     /// <summary>True when a saved scene file with this name already exists.</summary>
-    public bool Exists(string sceneName) => File.Exists(PathFor(sceneName));
+    public bool Exists(string sceneName)
+    {
+        return File.Exists(PathFor(sceneName));
+    }
 
     public void Save(SceneData sceneData)
     {
@@ -70,6 +74,7 @@ public sealed class SceneLibrary
             {
                 // Corrupt or hand-mangled file: skip it rather than kill the menu.
             }
+
         OnRefresh?.Invoke();
     }
 

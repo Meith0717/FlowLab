@@ -43,6 +43,7 @@ public class ParticleFactory(World world)
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, null);
         }
+
         return components;
     }
 

@@ -18,7 +18,6 @@ using MonoKit.App;
 using MonoKit.App.Content;
 using MonoKit.App.Core.IO;
 using MonoKit.App.Display;
-using MonoKit.App.Display;
 using MonoKit.App.Input.Listeners;
 
 namespace FlowLab;

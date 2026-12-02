@@ -36,10 +36,10 @@ public class SceneEditor(SceneData data)
 
     public SceneObject AddBlueprint(string meshId, ParticleType type)
     {
-        var meshRecipe = new SceneObject(meshId) { ParticleType = type };
-        data.AddRecipe(meshRecipe);
+        var sceneObject = new SceneObject(meshId) { ParticleType = type };
+        data.AddRecipe(sceneObject);
         SelectedIndex = data.RecipesCount - 1;
-        return meshRecipe;
+        return sceneObject;
     }
 
     public bool TryGetSelected(out SceneObject sceneObject)
@@ -66,8 +66,8 @@ public class SceneEditor(SceneData data)
 
     public void RemoveSelected()
     {
-        if (TryGetSelected(out var meshRecipe))
-            Remove(meshRecipe);
+        if (TryGetSelected(out var sceneObject))
+            Remove(sceneObject);
     }
 
     public void NextSelection()
