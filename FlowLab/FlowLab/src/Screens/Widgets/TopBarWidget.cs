@@ -18,18 +18,15 @@ namespace FlowLab.Screens.Widgets;
 public class TopBarWidget : IDisposable
 {
     private readonly ContentProvider _contentProvider;
+    private readonly GraphicsDevice _graphicsDevice;
     private readonly Texture2D _itemTexture;
     private readonly UiBox _bar;
 
     public TopBarWidget(GameServiceContainer appServices, out UiBox bar)
     {
         _contentProvider = appServices.GetService<ContentProvider>();
-        _itemTexture = ProceduralTextures.RoundedRect(
-            appServices.GetService<GraphicsDevice>(),
-            90,
-            20,
-            5
-        );
+        _graphicsDevice = appServices.GetService<GraphicsDevice>();
+        _itemTexture = ProceduralTextures.RoundedRect(_graphicsDevice, 90, 20, 5);
         _bar = new UiBox(UiOrientation.Horizontal)
         {
             RelX = 0,
@@ -69,6 +66,7 @@ public class TopBarWidget : IDisposable
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
             LabelScale = .15f,
+            OptionLabelScale = .15f,
             LabelColor = Color.WhiteSmoke,
             HeaderIdleColor = ScreenConfig.PanelLayer2,
         };
