@@ -69,6 +69,10 @@ public class TopBarWidget : IDisposable
             OptionLabelScale = .15f,
             LabelColor = Color.WhiteSmoke,
             HeaderIdleColor = ScreenConfig.PanelLayer2,
+            EntryTexture = _itemTexture,
+            OptionIdleColor = ScreenConfig.PanelLayer2,
+            OptionBgColor = ScreenConfig.PanelLayer1,
+            OptionHoverColor = ScreenConfig.PanelLayer4,
         };
         _bar.Add(menu);
         return menu;
