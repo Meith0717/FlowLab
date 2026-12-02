@@ -7,11 +7,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using FlowLab.Authoring;
 using FlowLab.Configs;
 using FlowLab.Core;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
 using FlowLab.Rendering;
+using FlowLab.Scenes;
 using FlowLab.Screens.Widgets;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -109,7 +110,7 @@ public class SceneHud(
         base.Dispose();
     }
 
-    private MeshRecipe SelectedBlueprint()
+    private SceneObject SelectedBlueprint()
     {
         return sceneHost.SceneEditor.TryGetSelected(out var blueprint) ? blueprint : null;
     }

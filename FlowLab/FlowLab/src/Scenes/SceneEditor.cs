@@ -8,9 +8,10 @@
 using System;
 using System.Numerics;
 using FlowLab.Core;
+using FlowLab.Core.Scenes;
 using Vector3 = System.Numerics.Vector3;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Scenes;
 
 public class SceneEditor(SceneData data)
 {
@@ -30,25 +31,24 @@ public class SceneEditor(SceneData data)
 
     private const float MinScale = 0.01f;
 
-
     public TransformationMode Mode { get; private set; } = TransformationMode.Translation;
     public int SelectedIndex { get; private set; }
 
-    public MeshRecipe AddBlueprint(string meshId, ParticleType type)
+    public SceneObject AddBlueprint(string meshId, ParticleType type)
     {
-        var meshRecipe = new MeshRecipe(meshId) { ParticleType = type };
+        var meshRecipe = new SceneObject(meshId) { ParticleType = type };
         data.AddRecipe(meshRecipe);
         SelectedIndex = data.RecipesCount - 1;
         return meshRecipe;
     }
 
-    public bool TryGetSelected(out MeshRecipe meshRecipe)
+    public bool TryGetSelected(out SceneObject sceneObject)
     {
-        meshRecipe = null;
+        sceneObject = null;
         if (SelectedIndex < 0 || SelectedIndex >= data.RecipesCount)
             return false;
 
-        meshRecipe = data.Recipes[SelectedIndex];
+        sceneObject = data.Recipes[SelectedIndex];
         return true;
     }
 
@@ -57,9 +57,9 @@ public class SceneEditor(SceneData data)
         SelectedIndex = data.RecipesCount == 0 ? -1 : Math.Clamp(index, -1, data.RecipesCount - 1);
     }
 
-    public void Remove(MeshRecipe meshRecipe)
+    public void Remove(SceneObject sceneObject)
     {
-        if (!data.RemoveRecipe(meshRecipe))
+        if (!data.RemoveRecipe(sceneObject))
             return;
         SelectedIndex = Math.Min(SelectedIndex, data.RecipesCount - 1);
     }
@@ -138,5 +138,4 @@ public class SceneEditor(SceneData data)
         );
         return new Vector3(pitch, yaw, roll);
     }
-
 }

@@ -8,13 +8,14 @@ using System;
 using System.Collections.Generic;
 using FlowLab.Components;
 using FlowLab.Core;
-using FlowLab.Geometry.Meshes;
-using FlowLab.Geometry.Sampling;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Geometry.Sampling;
+using FlowLab.Core.Scenes;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.ArchetypeEcs.Entities;
 using Vector3 = System.Numerics.Vector3;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Scenes;
 
 public class SceneBaker(MeshManager meshManager)
 {
@@ -56,28 +57,28 @@ public class SceneBaker(MeshManager meshManager)
     }
 
     private static Vector3[] SampleBlueprint(
-        MeshRecipe meshRecipe,
+        SceneObject sceneObject,
         float particleSize,
         MeshManager meshManager
     )
     {
-        if (!meshManager.TryGet(meshRecipe.MeshId, out var mesh))
+        if (!meshManager.TryGet(sceneObject.MeshId, out var mesh))
             return []; // mesh no longer resolvable; nothing to sample
 
         var sampler = new MeshSampler(particleSize).SetModelAndInitializeSampler(
             mesh,
             particleSize,
-            meshRecipe.ComposeMatrix()
+            sceneObject.ComposeMatrix()
         );
 
-        return meshRecipe.ParticleType switch
+        return sceneObject.ParticleType switch
         {
             ParticleType.Fluid => sampler.SampleVolume(),
             ParticleType.StaticBoundary => sampler.SampleSurface(),
             ParticleType.DynamicBoundary => sampler.SampleSurface(true),
             _ => throw new ArgumentOutOfRangeException(
-                nameof(meshRecipe.ParticleType),
-                meshRecipe.ParticleType,
+                nameof(sceneObject.ParticleType),
+                sceneObject.ParticleType,
                 null
             ),
         };

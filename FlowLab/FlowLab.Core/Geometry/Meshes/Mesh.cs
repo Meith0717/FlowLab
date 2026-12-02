@@ -6,12 +6,11 @@
 
 // ReSharper disable MemberCanBePrivate.Global
 
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Numerics;
-using FlowLab.Geometry.Primitives;
+using FlowLab.Core.Geometry.Primitives;
 
-namespace FlowLab.Geometry.Meshes;
+namespace FlowLab.Core.Geometry.Meshes;
 
 public sealed class Mesh
 {

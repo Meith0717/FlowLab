@@ -5,9 +5,9 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using FlowLab.Authoring;
 using FlowLab.Configs;
 using FlowLab.Rendering;
+using FlowLab.Scenes;
 using FlowLab.Screens.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -16,7 +16,7 @@ using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
 
-namespace FlowLab.Screens;
+namespace FlowLab.Screens.Widgets;
 
 public class SavedSceneWidget : IDisposable
 {

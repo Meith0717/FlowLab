@@ -6,8 +6,9 @@
 
 using System;
 using System.Collections.Generic;
-using FlowLab.Authoring;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
+using FlowLab.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.Game.Camera;

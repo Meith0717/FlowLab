@@ -4,12 +4,11 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System.Collections.Generic;
 using System.Numerics;
-using FlowLab.Geometry.Meshes;
-using FlowLab.Geometry.Primitives;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Geometry.Primitives;
 
-namespace FlowLab.Geometry.Sampling;
+namespace FlowLab.Core.Geometry.Sampling;
 
 public class MeshSampler(float particleSize)
 {
@@ -20,7 +19,7 @@ public class MeshSampler(float particleSize)
     private BoundingBox _latticeBox;
     private float _samplingSize;
 
-    internal MeshSampler SetModelAndInitializeSampler(
+    public MeshSampler SetModelAndInitializeSampler(
         Mesh model,
         float samplingSize,
         Matrix4x4 transform

@@ -6,11 +6,11 @@
 
 using System;
 using System.IO;
-using FlowLab.Authoring;
 using FlowLab.Configs;
+using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Effects;
-using FlowLab.Geometry.Meshes;
 using FlowLab.Input;
+using FlowLab.Scenes;
 using FlowLab.Screens;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

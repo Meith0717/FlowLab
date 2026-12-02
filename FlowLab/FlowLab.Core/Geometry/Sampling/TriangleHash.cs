@@ -5,11 +5,10 @@
 // all output reviewed and adapted by the author.
 
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Numerics;
-using FlowLab.Geometry.Primitives;
+using FlowLab.Core.Geometry.Primitives;
 
-namespace FlowLab.Geometry.Sampling;
+namespace FlowLab.Core.Geometry.Sampling;
 
 public class TriangleHash(float cellSize)
 {

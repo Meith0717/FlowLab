@@ -4,12 +4,10 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.Serialization;
 
-namespace FlowLab.Geometry.Primitives;
+namespace FlowLab.Core.Geometry.Primitives;
 
 public enum ContainmentType
 {

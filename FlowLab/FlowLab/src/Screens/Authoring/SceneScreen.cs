@@ -6,12 +6,13 @@
 
 #nullable enable
 
-using FlowLab.Authoring;
 using FlowLab.Configs;
 using FlowLab.Core.Configs;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
 using FlowLab.Input;
 using FlowLab.Rendering;
+using FlowLab.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Framework.Content;

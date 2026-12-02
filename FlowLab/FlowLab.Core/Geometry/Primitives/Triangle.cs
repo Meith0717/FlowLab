@@ -7,7 +7,7 @@
 using System.Numerics;
 using System.Runtime.Serialization;
 
-namespace FlowLab.Geometry.Primitives;
+namespace FlowLab.Core.Geometry.Primitives;
 
 public readonly record struct Triangle(Vector3 V0, Vector3 V1, Vector3 V2)
 {

@@ -5,7 +5,8 @@
 // all output reviewed and adapted by the author.
 
 using System;
-using FlowLab.Authoring;
+using FlowLab.Core.Scenes;
+using FlowLab.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -63,7 +64,7 @@ public sealed class SceneGizmo : IDisposable
     private bool _hasTarget;
     private Handle _hover = Handle.None;
     private float _lastRingAngle;
-    private MeshRecipe _meshRecipe;
+    private SceneObject _sceneObject;
     private SceneEditor.TransformationMode _mode;
     private float _ringRadius;
     private bool _wasLeftDown;
@@ -100,7 +101,7 @@ public sealed class SceneGizmo : IDisposable
     public void Update(Camera3D camera, SceneEditor editor)
     {
         _editor = editor;
-        _hasTarget = editor.TryGetSelected(out _meshRecipe);
+        _hasTarget = editor.TryGetSelected(out _sceneObject);
 
         if (!_hasTarget)
         {
@@ -113,7 +114,7 @@ public sealed class SceneGizmo : IDisposable
         if (_active == Handle.None)
             _mode = _editor.Mode;
 
-        _center = ToXna(_meshRecipe.Translation);
+        _center = ToXna(_sceneObject.Translation);
         _cameraDistance = Vector3.Distance(camera.Position, _center);
         _arrowLength = ArrowLengthFactor * _cameraDistance;
         _ringRadius = RingRadiusFactor * _arrowLength;
@@ -327,7 +328,7 @@ public sealed class SceneGizmo : IDisposable
         if (_active == Handle.CenterScale)
         {
             _grabCenter = _center;
-            _grabScale = _meshRecipe.Scale;
+            _grabScale = _sceneObject.Scale;
             _scalePlaneNormal = Vector3.Normalize(_center - camera.Position);
             var grabPoint = RayPlaneHit(ray, _grabCenter, _scalePlaneNormal) ?? _center;
             _grabRadialDistance = Vector3.Distance(grabPoint, _grabCenter);
@@ -337,13 +338,13 @@ public sealed class SceneGizmo : IDisposable
         _grabCenter = _center;
         if (IsScaleAxis(_active))
         {
-            _grabScale = _meshRecipe.Scale;
+            _grabScale = _sceneObject.Scale;
             if (ClosestRayLine(ray, _grabCenter, AxisVector(HandleAxis(_active)), out var axisT))
                 _grabAxisT = axisT;
             return;
         }
 
-        _grabTranslation = _meshRecipe.Translation;
+        _grabTranslation = _sceneObject.Translation;
         if (ClosestRayLine(ray, _grabCenter, AxisVector(HandleAxis(_active)), out var lineT))
             _grabAxisT = lineT;
     }
@@ -378,7 +379,9 @@ public sealed class SceneGizmo : IDisposable
             if (RayPlaneHit(ray, _grabCenter, _scalePlaneNormal) is { } point)
             {
                 var radial = Vector3.Distance(point, _grabCenter);
-                _editor.SetScale(SnapScale(ToSystem(_grabScale) * ScaleFactor(radial, _grabRadialDistance)));
+                _editor.SetScale(
+                    SnapScale(ToSystem(_grabScale) * ScaleFactor(radial, _grabRadialDistance))
+                );
             }
 
             return;

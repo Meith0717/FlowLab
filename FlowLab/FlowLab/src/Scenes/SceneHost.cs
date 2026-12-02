@@ -6,13 +6,14 @@
 
 using System;
 using FlowLab.Core.Configs;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
 using FlowLab.Rendering;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.Camera;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Scenes;
 
 public class SceneHost(
     GraphicsDevice graphics,

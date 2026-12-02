@@ -12,8 +12,9 @@ using System.IO;
 using System.Numerics;
 using System.Text.Json;
 using FlowLab.Core;
+using FlowLab.Core.Scenes;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Scenes;
 
 /// <summary>
 ///     Serialises scenes to and from disk. The file format is inert data: hand-edited
@@ -68,7 +69,7 @@ public static class SceneStore
         File.WriteAllText(filePath, JsonSerializer.Serialize(dto, SerializerOptions));
     }
 
-    private static List<RecipeDto> ToDtos(IReadOnlyList<MeshRecipe> recipes)
+    private static List<RecipeDto> ToDtos(IReadOnlyList<SceneObject> recipes)
     {
         var dtos = new List<RecipeDto>(recipes.Count);
         foreach (var recipe in recipes)
@@ -93,7 +94,7 @@ public static class SceneStore
         return dtos;
     }
 
-    private static bool IsValid(MeshRecipe recipe)
+    private static bool IsValid(SceneObject recipe)
     {
         return !string.IsNullOrWhiteSpace(recipe.MeshId)
             && IsFinite(recipe.Rotation)
@@ -101,14 +102,14 @@ public static class SceneStore
             && IsFinite(recipe.Translation);
     }
 
-    private static MeshRecipe? ToRecipe(RecipeDto dto)
+    private static SceneObject? ToRecipe(RecipeDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.MeshId))
             return null;
         if (!IsFinite(dto.Rotation) || !IsFinite(dto.Scale) || !IsFinite(dto.Translation))
             return null;
 
-        return new MeshRecipe(dto.MeshId)
+        return new SceneObject(dto.MeshId)
         {
             ParticleType = Enum.IsDefined(dto.ParticleType) ? dto.ParticleType : default,
             RestDensity =

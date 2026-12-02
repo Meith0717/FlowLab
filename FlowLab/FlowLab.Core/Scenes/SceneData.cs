@@ -4,15 +4,13 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
 using System.Collections;
-using System.Collections.Generic;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Core.Scenes;
 
-public class SceneData(string name) : IEnumerable<MeshRecipe>
+public class SceneData(string name) : IEnumerable<SceneObject>
 {
-    private readonly List<MeshRecipe> _meshRecipes = [];
+    private readonly List<SceneObject> _meshRecipes = [];
 
     public string Name { get; } = name;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
@@ -20,9 +18,9 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
 
     public int RecipesCount => _meshRecipes.Count;
 
-    public IReadOnlyList<MeshRecipe> Recipes => _meshRecipes;
+    public IReadOnlyList<SceneObject> Recipes => _meshRecipes;
 
-    public IEnumerator<MeshRecipe> GetEnumerator()
+    public IEnumerator<SceneObject> GetEnumerator()
     {
         return _meshRecipes.GetEnumerator();
     }
@@ -43,13 +41,13 @@ public class SceneData(string name) : IEnumerable<MeshRecipe>
         ModifiedAt = modifiedAt;
     }
 
-    public void AddRecipe(MeshRecipe recipe)
+    public void AddRecipe(SceneObject recipe)
     {
         _meshRecipes.Add(recipe);
         Touch();
     }
 
-    public bool RemoveRecipe(MeshRecipe recipe)
+    public bool RemoveRecipe(SceneObject recipe)
     {
         var removed = _meshRecipes.Remove(recipe);
         if (removed)

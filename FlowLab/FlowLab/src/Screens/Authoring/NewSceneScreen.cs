@@ -4,9 +4,10 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using FlowLab.Authoring;
 using FlowLab.Configs;
+using FlowLab.Core.Scenes;
 using FlowLab.Rendering;
+using FlowLab.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;

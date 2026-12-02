@@ -8,9 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Scenes;
 
 public sealed class SceneLibrary
 {

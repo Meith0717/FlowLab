@@ -4,12 +4,10 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
 using System.Numerics;
-using FlowLab.Geometry.Meshes;
+using FlowLab.Core.Geometry.Meshes;
 
-namespace FlowLab.Geometry.Shapes;
+namespace FlowLab.Core.Geometry.Shapes;
 
 internal static class Shapes
 {

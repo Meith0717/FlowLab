@@ -5,12 +5,11 @@
 // all output reviewed and adapted by the author.
 
 using System.Numerics;
-using FlowLab.Core;
 using Vector3 = System.Numerics.Vector3;
 
-namespace FlowLab.Authoring;
+namespace FlowLab.Core.Scenes;
 
-public class MeshRecipe(string meshId)
+public class SceneObject(string meshId)
 {
     public readonly string MeshId = meshId;
 

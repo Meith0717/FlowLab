@@ -6,13 +6,10 @@
 
 // ReSharper disable MemberCanBePrivate.Global
 
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
 using MonoKit.App.Core.IO;
 
-namespace FlowLab.Geometry.Meshes;
+namespace FlowLab.Core.Geometry.Meshes;
 
 public sealed class MeshManager(string modelDirectoryPath)
 {

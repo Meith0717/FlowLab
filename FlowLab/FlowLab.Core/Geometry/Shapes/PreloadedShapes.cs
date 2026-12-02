@@ -4,7 +4,7 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-namespace FlowLab.Geometry.Shapes;
+namespace FlowLab.Core.Geometry.Shapes;
 
 /// <summary>Ids of the procedural meshes the MeshManager seeds at startup.</summary>
 public static class PreloadedShapes

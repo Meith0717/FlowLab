@@ -4,15 +4,12 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace FlowLab.Geometry.Meshes;
+namespace FlowLab.Core.Geometry.Meshes;
 
 internal static class MeshLoader
 {

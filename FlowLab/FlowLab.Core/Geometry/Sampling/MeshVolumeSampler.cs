@@ -4,15 +4,11 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Threading;
-using System.Threading.Tasks;
-using FlowLab.Geometry.Primitives;
+using FlowLab.Core.Geometry.Primitives;
 
-namespace FlowLab.Geometry.Sampling;
+namespace FlowLab.Core.Geometry.Sampling;
 
 internal static class MeshVolumeSampler
 {
