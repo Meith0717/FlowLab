@@ -55,9 +55,9 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         _topBar = new TopBarWidget(appServices, out var bar);
         Root.Add(bar);
 
-        var fileMenu = _topBar.AddMenu("File");
-        fileMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
+        var fileMenu = _topBar.AddMenu("Scene");
         fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
+        fileMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
         fileMenu.AddEntry(
             "Settings",
             () => _screenManager.AddScreen(new SettingsScreen(appServices))
@@ -75,7 +75,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             }
         );
 
-        _topBar.AddSpacer(13f);
+        _topBar.AddSpacer(17f);
         AddSidePanel(_font, _contentProvider);
     }
 
