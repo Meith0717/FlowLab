@@ -24,7 +24,6 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
     : UiScreen(appServices, true, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
-    private readonly SceneScreen _sceneScreen = sceneScreen;
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly MeshManager _meshManager = appServices.GetService<MeshManager>();
     private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
@@ -89,10 +88,10 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         var panel = new UiContainer
         {
             BackgroundTexture = contentProvider.Get<Texture2D>("sceneEditPanel"),
-            X = 25,
-            Y = 25,
-            Width = 350,
-            Height = 700,
+            X = 5,
+            AlignV = UiAlign.Center,
+            Width = 300,
+            Height = 600,
             Draggable = true,
             BackgroundColor = new Color(10, 10, 10, 220),
         };
@@ -198,7 +197,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             Enum.GetValues<ParticleType>()
         )
         {
-            ArrowScale = .9f,
+            LayoutWeight = 5f,
             LabelScale = .13f,
             LabelColor = Color.WhiteSmoke,
         };
@@ -214,6 +213,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
     {
         _densityEntry = new UiTextEntry(font)
         {
+            LayoutWeight = 2f,
             AlignH = UiAlign.Stretch,
             AlignV = UiAlign.Center,
             Scale = .13f,
@@ -230,7 +230,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             if (scene.SceneEditor.TryGetSelected(out var blueprint))
                 blueprint.RestDensity = density;
         };
-        content.Add(Row(font, "Density", _densityEntry));
+        content.Add(Row(font, "Density:", _densityEntry));
     }
 
     private void AddStatsLabel(UiBox content, SpriteFont font)
@@ -256,13 +256,13 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             RelX = 0,
             RelY = 0,
             RelWidth = 1,
-            RelHeight = .02f,
+            Height = 25,
             BackgroundColor = new Color(10, 10, 10),
             Gap = .01f,
         };
         Root.Add(bar);
 
-        AddBarTextButton(bar, font, "Exit", () => _screenManager.PopScreenAndAbove(_sceneScreen));
+        AddBarTextButton(bar, font, "Exit", () => _screenManager.PopScreenAndAbove(sceneScreen));
         AddBarTextButton(bar, font, "Build", () => _lastBakeCount = scene.Bake());
         AddBarTextButton(
             bar,
@@ -310,18 +310,16 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
     private static UiBox Row(SpriteFont font, string label, UiElement control)
     {
-        var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .12f, Gap = .04f };
+        var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .12f };
         row.Add(
             new UiText(font, label)
             {
-                LayoutWeight = .75f,
                 AlignH = UiAlign.Start,
                 AlignV = UiAlign.Center,
                 Scale = .13f,
                 Color = Color.WhiteSmoke,
             }
         );
-        control.LayoutWeight = 2f;
         row.Add(control);
         return row;
     }

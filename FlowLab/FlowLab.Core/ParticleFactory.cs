@@ -19,7 +19,7 @@ public enum ParticleType : byte
 
 public class ParticleFactory(World world)
 {
-    public Entity Spawn(
+    public List<object> GetComponents(
         ParticleType type,
         Vector3 position,
         float particleSize,
@@ -43,10 +43,27 @@ public class ParticleFactory(World world)
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, null);
         }
+        return components;
+    }
 
+    public Entity SpawnFromComponents(List<object> components)
+    {
         var parameters = components.ToArray();
         var e = world.CreateEntityWithComponents(parameters);
         return e;
+    }
+
+    public Entity Spawn(
+        ParticleType type,
+        Vector3 position,
+        float particleSize,
+        float restDensity,
+        float tension = 0,
+        float phaseId = 0
+    )
+    {
+        var components = GetComponents(type, position, particleSize, restDensity, tension, phaseId);
+        return SpawnFromComponents(components);
     }
 
     private static List<object> GetBaseComponents(

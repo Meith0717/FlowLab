@@ -39,13 +39,14 @@ public class SceneBaker(MeshManager meshManager)
             var positions = SampleBlueprint(recipe, particleSize, meshManager);
             foreach (var position in positions)
             {
-                var entity = factory.Spawn(
+                var components = factory.GetComponents(
                     recipe.ParticleType,
                     position,
                     particleSize,
                     recipe.RestDensity
                 );
-                world.AddComponent(entity, new ParticleShaderData(particleSize, 0));
+                components.Add(new ParticleShaderData(particleSize, 0));
+                var entity = factory.SpawnFromComponents(components);
                 _bakedEntities.Add(entity);
                 count++;
             }
