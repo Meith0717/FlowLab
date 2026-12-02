@@ -290,7 +290,7 @@ public class SceneHud(
                 Scale = .13f,
                 Color = new Color(255, 255, 255, 160),
                 TextProvider = () =>
-                    $"Blueprints: {sceneHost.Data.RecipesCount}   Particles: {FormatCount(_lastBakeCount)}",
+                    $"Blueprints: {sceneHost.Data.ObjectsCount}   Particles: {FormatCount(_lastBakeCount)}",
             }
         );
     }

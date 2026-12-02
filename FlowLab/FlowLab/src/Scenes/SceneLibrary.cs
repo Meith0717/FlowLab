@@ -81,7 +81,7 @@ public sealed class SceneLibrary
     private List<string> FindMissingMeshIds(SceneData sceneData)
     {
         var missing = new List<string>();
-        foreach (var recipe in sceneData.Recipes)
+        foreach (var recipe in sceneData.Objects)
             if (!_meshManager.TryGet(recipe.MeshId, out _))
                 missing.Add(recipe.MeshId);
         return missing;

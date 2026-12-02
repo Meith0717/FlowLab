@@ -37,31 +37,31 @@ public class SceneEditor(SceneData data)
     public SceneObject AddBlueprint(string meshId, ParticleType type)
     {
         var sceneObject = new SceneObject(meshId) { ParticleType = type };
-        data.AddRecipe(sceneObject);
-        SelectedIndex = data.RecipesCount - 1;
+        data.AddObject(sceneObject);
+        SelectedIndex = data.ObjectsCount - 1;
         return sceneObject;
     }
 
     public bool TryGetSelected(out SceneObject sceneObject)
     {
         sceneObject = null;
-        if (SelectedIndex < 0 || SelectedIndex >= data.RecipesCount)
+        if (SelectedIndex < 0 || SelectedIndex >= data.ObjectsCount)
             return false;
 
-        sceneObject = data.Recipes[SelectedIndex];
+        sceneObject = data.Objects[SelectedIndex];
         return true;
     }
 
     public void Select(int index)
     {
-        SelectedIndex = data.RecipesCount == 0 ? -1 : Math.Clamp(index, -1, data.RecipesCount - 1);
+        SelectedIndex = data.ObjectsCount == 0 ? -1 : Math.Clamp(index, -1, data.ObjectsCount - 1);
     }
 
     public void Remove(SceneObject sceneObject)
     {
-        if (!data.RemoveRecipe(sceneObject))
+        if (!data.RemoveObject(sceneObject))
             return;
-        SelectedIndex = Math.Min(SelectedIndex, data.RecipesCount - 1);
+        SelectedIndex = Math.Min(SelectedIndex, data.ObjectsCount - 1);
     }
 
     public void RemoveSelected()
@@ -73,7 +73,7 @@ public class SceneEditor(SceneData data)
     public void NextSelection()
     {
         SelectedIndex++;
-        if (SelectedIndex >= data.RecipesCount)
+        if (SelectedIndex >= data.ObjectsCount)
             SelectedIndex = -1;
     }
 
@@ -81,7 +81,7 @@ public class SceneEditor(SceneData data)
     {
         SelectedIndex--;
         if (SelectedIndex < -1)
-            SelectedIndex = data.RecipesCount - 1;
+            SelectedIndex = data.ObjectsCount - 1;
     }
 
     public void SetMode(TransformationMode mode)

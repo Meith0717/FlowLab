@@ -31,9 +31,9 @@ public class SceneRenderer(GraphicsDevice graphics, MeshManager meshManager) : I
 
     public void Update(SceneData data)
     {
-        for (var i = 0; i < data.RecipesCount; i++)
+        for (var i = 0; i < data.ObjectsCount; i++)
         {
-            var recipe = data.Recipes[i];
+            var recipe = data.Objects[i];
             if (_meshes.ContainsKey(recipe.MeshId))
                 continue;
             if (!meshManager.TryGet(recipe.MeshId, out var mesh))
@@ -45,9 +45,9 @@ public class SceneRenderer(GraphicsDevice graphics, MeshManager meshManager) : I
 
     public void Draw(Camera3D camera, SceneData data, SceneEditor editor)
     {
-        for (var i = 0; i < data.RecipesCount; i++)
+        for (var i = 0; i < data.ObjectsCount; i++)
         {
-            var recipe = data.Recipes[i];
+            var recipe = data.Objects[i];
             if (!_meshes.TryGetValue(recipe.MeshId, out var gpuMesh))
                 continue;
 

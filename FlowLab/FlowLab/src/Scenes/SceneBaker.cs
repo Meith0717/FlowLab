@@ -35,7 +35,7 @@ public class SceneBaker(MeshManager meshManager)
         var factory = new ParticleFactory(world);
         var count = 0;
 
-        foreach (var recipe in data.Recipes)
+        foreach (var recipe in data.Objects)
         {
             var positions = SampleBlueprint(recipe, particleSize, meshManager);
             foreach (var position in positions)

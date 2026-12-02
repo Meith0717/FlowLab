@@ -16,9 +16,9 @@ public class SceneData(string name) : IEnumerable<SceneObject>
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime ModifiedAt { get; private set; } = DateTime.UtcNow;
 
-    public int RecipesCount => _sceneObjects.Count;
+    public int ObjectsCount => _sceneObjects.Count;
 
-    public IReadOnlyList<SceneObject> Recipes => _sceneObjects;
+    public IReadOnlyList<SceneObject> Objects => _sceneObjects;
 
     public IEnumerator<SceneObject> GetEnumerator()
     {
@@ -41,15 +41,15 @@ public class SceneData(string name) : IEnumerable<SceneObject>
         ModifiedAt = modifiedAt;
     }
 
-    public void AddRecipe(SceneObject recipe)
+    public void AddObject(SceneObject sceneObject)
     {
-        _sceneObjects.Add(recipe);
+        _sceneObjects.Add(sceneObject);
         Touch();
     }
 
-    public bool RemoveRecipe(SceneObject recipe)
+    public bool RemoveObject(SceneObject sceneObject)
     {
-        var removed = _sceneObjects.Remove(recipe);
+        var removed = _sceneObjects.Remove(sceneObject);
         if (removed)
             Touch();
         return removed;

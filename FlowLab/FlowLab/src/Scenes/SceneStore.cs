@@ -50,7 +50,7 @@ public static class SceneStore
         {
             var recipe = ToRecipe(recipeDto);
             if (recipe is not null)
-                sceneData.AddRecipe(recipe);
+                sceneData.AddObject(recipe);
         }
 
         sceneData.RestoreTimestamps(dto.CreatedAt, dto.ModifiedAt);
@@ -64,7 +64,7 @@ public static class SceneStore
             sceneData.Name,
             sceneData.CreatedAt,
             sceneData.ModifiedAt,
-            ToDtos(sceneData.Recipes)
+            ToDtos(sceneData.Objects)
         );
         File.WriteAllText(filePath, JsonSerializer.Serialize(dto, SerializerOptions));
     }
