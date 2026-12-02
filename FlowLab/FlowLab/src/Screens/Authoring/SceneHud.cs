@@ -56,12 +56,17 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         Root.Add(bar);
 
         var fileMenu = _topBar.AddMenu("File");
+        fileMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
         fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
-        fileMenu.AddEntry("Settings", () => _screenManager.AddScreen(new SettingsScreen(appServices)));
+        fileMenu.AddEntry(
+            "Settings",
+            () => _screenManager.AddScreen(new SettingsScreen(appServices))
+        );
+        fileMenu.AddEntry("Export", () => { });
 
-        var sceneMenu = _topBar.AddMenu("Scene");
-        sceneMenu.AddEntry("Build", () => _lastBakeCount = scene.Bake());
-        sceneMenu.AddEntry(
+        var particleMenu = _topBar.AddMenu("Particles");
+        particleMenu.AddEntry("Build", () => _lastBakeCount = scene.Bake());
+        particleMenu.AddEntry(
             "Clear",
             () =>
             {
@@ -69,10 +74,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
                 _lastBakeCount = 0;
             }
         );
-        sceneMenu.AddEntry("Save", () => _sceneLibrary.Save(scene.Data));
-        sceneMenu.AddEntry("Export", () => { });
-        _topBar.AddSpacer(13f);
 
+        _topBar.AddSpacer(13f);
         AddSidePanel(_font, _contentProvider);
     }
 

@@ -18,15 +18,16 @@ namespace FlowLab.Screens.Widgets;
 public class TopBarWidget : IDisposable
 {
     private readonly ContentProvider _contentProvider;
-    private readonly GraphicsDevice _graphicsDevice;
     private readonly Texture2D _itemTexture;
+    private readonly Texture2D _popupTexture;
     private readonly UiBox _bar;
 
     public TopBarWidget(GameServiceContainer appServices, out UiBox bar)
     {
         _contentProvider = appServices.GetService<ContentProvider>();
-        _graphicsDevice = appServices.GetService<GraphicsDevice>();
-        _itemTexture = ProceduralTextures.RoundedRect(_graphicsDevice, 90, 20, 5);
+        var graphicsDevice = appServices.GetService<GraphicsDevice>();
+        _itemTexture = ProceduralTextures.RoundedRect(graphicsDevice, 90, 20, 5);
+        _popupTexture = ProceduralTextures.RoundedRect(graphicsDevice, 200, 200, 12);
         _bar = new UiBox(UiOrientation.Horizontal)
         {
             RelX = 0,
@@ -49,14 +50,15 @@ public class TopBarWidget : IDisposable
             AlignV = UiAlign.Center,
             LabelScale = .15f,
             LabelColor = Color.WhiteSmoke,
-            TextureIdleColor = ScreenConfig.PanelLayer2,
+            LabelHoverColor = Color.White,
+            TextureIdleColor = ScreenConfig.TopMenuItemColor,
+            TextureHoverColor = ScreenConfig.TopMenuItemHoverColor,
         };
         button.Clicked += _ => onClick();
         _bar.Add(button);
         return button;
     }
 
-    /// <summary>Adds a dropdown menu with the bar's item styling; populate via AddEntry.</summary>
     public UiMenu AddMenu(string label)
     {
         var font = _contentProvider.Get<SpriteFont>("defaultFont");
@@ -68,11 +70,13 @@ public class TopBarWidget : IDisposable
             LabelScale = .15f,
             OptionLabelScale = .15f,
             LabelColor = Color.WhiteSmoke,
-            HeaderIdleColor = ScreenConfig.PanelLayer2,
+            HeaderIdleColor = ScreenConfig.TopMenuItemColor,
+            HeaderHoverColor = ScreenConfig.TopMenuItemHoverColor,
+            PopupTexture = _popupTexture,
             EntryTexture = _itemTexture,
-            OptionIdleColor = ScreenConfig.PanelLayer2,
-            OptionBgColor = ScreenConfig.PanelLayer1,
-            OptionHoverColor = ScreenConfig.PanelLayer4,
+            OptionIdleColor = ScreenConfig.TopMenuItemColor,
+            OptionBgColor = ScreenConfig.TopBarColor,
+            OptionHoverColor = ScreenConfig.TopMenuItemHoverColor,
         };
         _bar.Add(menu);
         return menu;
@@ -86,6 +90,7 @@ public class TopBarWidget : IDisposable
     public void Dispose()
     {
         _itemTexture.Dispose();
+        _popupTexture.Dispose();
         GC.SuppressFinalize(this);
     }
 }

@@ -24,4 +24,9 @@ public static class ScreenConfig
 
     public const int TopBarHeight = 30;
     public static readonly Color TopBarColor = new(14, 16, 20);
+    public static readonly Color TopMenuItemColor = PanelLayer1;
+    public static readonly Color TopMenuItemHoverColor = PanelLayer3;
+    public static readonly Color TopMenuColor = PanelLayer2;
+    public static readonly Color TopMenuEntryColor = PanelLayer3;
+    public static readonly Color TopMenuEntryHoverColor = PanelLayer4;
 }
