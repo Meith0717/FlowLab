@@ -240,7 +240,7 @@ public class SceneHud(
             contentProvider.Get<Texture2D>("arrowL"),
             contentProvider.Get<Texture2D>("arrowR"),
             font,
-            Enum.GetValues<ParticleType>()
+            [ParticleType.Fluid, ParticleType.StaticBoundary]
         )
         {
             LayoutWeight = 5f,

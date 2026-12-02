@@ -5,6 +5,7 @@
 // all output reviewed and adapted by the author.
 
 using System;
+using FlowLab.Components;
 using FlowLab.Core.Configs;
 using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Core.Scenes;
@@ -26,6 +27,7 @@ public class SceneHost(
     public readonly SimConfig Config = config;
     public readonly SceneData Data = data;
     public readonly SceneBaker SceneBaker = new(meshManager);
+    public readonly SampledSceneReader SceneReader = new(world);
     public readonly SceneEditor SceneEditor = new(data);
     private readonly GridRenderer _gridRenderer = new(graphics);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
@@ -41,12 +43,17 @@ public class SceneHost(
 
     public int Bake()
     {
-        return SceneBaker.Bake(world, Data, Config.MaxParticleSize);
+        var sampled = SceneBaker.Bake(Data, Config.MaxParticleSize);
+        return SceneReader.Read(
+            sampled,
+            Config.MaxParticleSize,
+            components => components.Add(new ParticleShaderData(Config.MaxParticleSize, 0))
+        );
     }
 
     public void ClearBake()
     {
-        SceneBaker.Clear(world);
+        SceneReader.Clear();
     }
 
     public void Update(Camera3D camera)
