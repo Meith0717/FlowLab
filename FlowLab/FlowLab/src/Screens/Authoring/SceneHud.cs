@@ -89,12 +89,12 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         var panel = new UiContainer
         {
             BackgroundTexture = contentProvider.Get<Texture2D>("sceneEditPanel"),
-            X = 15,
-            Y = 15,
+            X = 25,
+            Y = 25,
             Width = 350,
             Height = 700,
             Draggable = true,
-            BackgroundColor = new Color(0, 0, 0, 220),
+            BackgroundColor = new Color(10, 10, 10, 220),
         };
         Root.Add(panel);
 
@@ -256,8 +256,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             RelX = 0,
             RelY = 0,
             RelWidth = 1,
-            RelHeight = .03f,
-            BackgroundColor = new Color(0, 0, 0),
+            RelHeight = .02f,
+            BackgroundColor = new Color(10, 10, 10),
             Gap = .01f,
         };
         Root.Add(bar);
@@ -277,7 +277,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
         AddBarTextButton(bar, font, "Save", () => _sceneLibrary.Save(scene.Data));
         AddBarTextButton(bar, font, "Export", () => { });
 
-        var spacer = new UiContainer { LayoutWeight = 8f };
+        var spacer = new UiContainer { LayoutWeight = 20f };
         bar.Add(spacer);
     }
 

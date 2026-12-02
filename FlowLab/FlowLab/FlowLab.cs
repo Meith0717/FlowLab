@@ -28,6 +28,9 @@ public class FlowLab : Game
     public FlowLab()
     {
         var graphics = new GraphicsDeviceManager(this);
+        graphics.PreferredBackBufferHeight = 1080;
+        graphics.PreferredBackBufferWidth = 1920;
+
         _appHost = new AppHost(this, graphics)
         {
             PathService = new PathService("FlowLab", Environment.SpecialFolder.MyDocuments),
@@ -60,8 +63,7 @@ public class FlowLab : Game
         _appHost.ScreenManager.PostProcessingEffect = new BlurEffect(gaussianBlurShader);
         _appHost.ScreenManager.AddScreen(new MainMenu(Services));
 
-        _appHost.DisplayController.ApplyRefreshRate(60, true);
-        _appHost.DisplayController.ApplyMode(WindowMode.Borderless);
+        _appHost.DisplayController.ApplyRefreshRate(30, true);
     }
 
     protected override void LoadContent()
