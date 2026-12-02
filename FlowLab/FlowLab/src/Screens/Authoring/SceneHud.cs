@@ -8,8 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using FlowLab.Authoring;
+using FlowLab.Configs;
 using FlowLab.Core;
 using FlowLab.Geometry.Meshes;
+using FlowLab.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
@@ -34,6 +36,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
     private UiVariableSelector<string> _meshSelector;
     private UiVariableSelector<ParticleType> _typeSelector;
     private UiTextEntry _densityEntry;
+    private Texture2D _panelTexture;
     private int _lastSelectedIndex = -2;
 
     private int _lastBakeCount;
@@ -44,6 +47,8 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
         _contentProvider = _appServices.GetService<ContentProvider>();
         _font = _contentProvider.Get<SpriteFont>("defaultFont");
+        var graphics = _appServices.GetService<GraphicsDevice>();
+        _panelTexture = ProceduralTextures.RoundedRect(graphics, 350, 700, 12);
 
         AddTopBar(_font, _contentProvider);
         AddSidePanel(_font, _contentProvider);
@@ -69,6 +74,7 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
 
     public override void Dispose()
     {
+        _panelTexture.Dispose();
         _screenManager.EffectEnabled = true;
         base.Dispose();
     }
@@ -87,13 +93,13 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
     {
         var panel = new UiContainer
         {
-            BackgroundTexture = contentProvider.Get<Texture2D>("sceneEditPanel"),
+            BackgroundTexture = _panelTexture,
             X = 5,
             AlignV = UiAlign.Center,
             Width = 300,
             Height = 600,
             Draggable = true,
-            BackgroundColor = new Color(10, 10, 10, 220),
+            BackgroundColor = new Color(ScreenConfig.PanelLayer1, 220),
         };
         Root.Add(panel);
 
@@ -256,13 +262,19 @@ public class SceneHud(GameServiceContainer appServices, Scene scene, SceneScreen
             RelX = 0,
             RelY = 0,
             RelWidth = 1,
-            Height = 25,
-            BackgroundColor = new Color(10, 10, 10),
+            Height = ScreenConfig.TopBarHeight,
+            BackgroundColor = ScreenConfig.TopBarColor,
             Gap = .01f,
         };
         Root.Add(bar);
 
         AddBarTextButton(bar, font, "Exit", () => _screenManager.PopScreenAndAbove(sceneScreen));
+        AddBarTextButton(
+            bar,
+            font,
+            "Settings",
+            () => _screenManager.AddScreen(new SettingsScreen(appServices))
+        );
         AddBarTextButton(bar, font, "Build", () => _lastBakeCount = scene.Bake());
         AddBarTextButton(
             bar,

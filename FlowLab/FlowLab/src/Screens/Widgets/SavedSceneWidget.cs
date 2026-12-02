@@ -6,6 +6,8 @@
 
 using System;
 using FlowLab.Authoring;
+using FlowLab.Configs;
+using FlowLab.Rendering;
 using FlowLab.Screens.Authoring;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -26,6 +28,8 @@ public class SavedSceneWidget : IDisposable
     private readonly SpriteFont _font;
     private readonly ContentProvider _contentProvider;
     private readonly ScreenManager _screenManager;
+    private readonly Texture2D _panelTexture;
+    private readonly Texture2D _rowTexture;
 
     public SavedSceneWidget(GameServiceContainer appServices, out UiContainer panel)
     {
@@ -33,17 +37,19 @@ public class SavedSceneWidget : IDisposable
         _sceneLibrary = appServices.GetService<SceneLibrary>();
         _contentProvider = appServices.GetService<ContentProvider>();
         _screenManager = appServices.GetService<ScreenManager>();
+        var graphics = _appServices.GetService<GraphicsDevice>();
         _font = _contentProvider.Get<SpriteFont>("defaultFont");
 
         _sceneLibrary.OnRefresh += BuildSceneList;
 
+        _panelTexture = ProceduralTextures.RoundedRect(graphics, 600, 900, 12);
+        _rowTexture = ProceduralTextures.RoundedRect(graphics, 580, RowHeightPx, 12);
         panel = new UiContainer
         {
-            RelX = .64f,
-            RelY = .05f,
-            RelWidth = .34f,
-            RelHeight = .9f,
-            BackgroundColor = Color.Gray,
+            BackgroundTexture = _panelTexture,
+            Width = 600,
+            Height = 900,
+            BackgroundColor = ScreenConfig.PanelLayer2,
         };
 
         var panelContent = new UiBox(UiOrientation.Vertical)
@@ -127,7 +133,8 @@ public class SavedSceneWidget : IDisposable
         {
             RelWidth = .9f,
             RelHeight = .9f,
-            BackgroundColor = Color.DimGray,
+            BackgroundColor = ScreenConfig.PanelLayer3,
+            BackgroundTexture = _rowTexture,
             Gap = .05f,
         };
 
@@ -193,6 +200,8 @@ public class SavedSceneWidget : IDisposable
 
     public void Dispose()
     {
+        _rowTexture.Dispose();
+        _panelTexture.Dispose();
         _sceneLibrary.OnRefresh -= BuildSceneList;
     }
 }

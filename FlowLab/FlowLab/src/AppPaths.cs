@@ -10,4 +10,5 @@ public static class AppPaths
 {
     public const byte Models = 0;
     public const byte Scenes = 1;
+    public const byte Config = 2;
 }

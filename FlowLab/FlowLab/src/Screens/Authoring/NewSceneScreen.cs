@@ -5,6 +5,8 @@
 // all output reviewed and adapted by the author.
 
 using FlowLab.Authoring;
+using FlowLab.Configs;
+using FlowLab.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
@@ -19,14 +21,14 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private readonly SceneLibrary _sceneLibrary = appServices.GetService<SceneLibrary>();
+    private Texture2D _bgTexture;
 
     public override void Initialize()
     {
-        // Dim the menu behind the dialog.
-        Root.BackgroundColor = new Color(0, 0, 0, 120);
-
         var font = _contentProvider.Get<SpriteFont>("defaultFont");
         var buttonTexture = _contentProvider.Get<Texture2D>("button");
+        var graphics = _appServices.GetService<GraphicsDevice>();
+        _bgTexture = ProceduralTextures.RoundedRect(graphics, 550, 250, 12);
 
         var dialog = new UiContainer
         {
@@ -34,15 +36,16 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
             AlignV = UiAlign.Center,
             Width = 520,
             Height = 250,
-            BackgroundColor = new Color(50, 50, 75),
+            BackgroundColor = ScreenConfig.PanelLayer3,
+            BackgroundTexture = _bgTexture,
             Draggable = true,
         };
         Root.Add(dialog);
 
         var content = new UiBox(UiOrientation.Vertical)
         {
-            RelWidth = .95f,
-            RelHeight = .95f,
+            RelWidth = .9f,
+            RelHeight = .9f,
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
             Gap = .05f,
@@ -133,5 +136,11 @@ public class NewSceneScreen(GameServiceContainer appServices) : UiScreen(appServ
             _screenManager.AddScreen(new SceneScreen(_appServices, new SceneData(nameEntry.Text)));
         };
         buttons.Add(startButton);
+    }
+
+    public override void Dispose()
+    {
+        _bgTexture?.Dispose();
+        base.Dispose();
     }
 }
