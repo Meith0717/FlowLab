@@ -10,19 +10,19 @@ namespace FlowLab.Core.Scenes;
 
 public class SceneData(string name) : IEnumerable<SceneObject>
 {
-    private readonly List<SceneObject> _sceneObject = [];
+    private readonly List<SceneObject> _sceneObjects = [];
 
     public string Name { get; } = name;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime ModifiedAt { get; private set; } = DateTime.UtcNow;
 
-    public int RecipesCount => _sceneObject.Count;
+    public int RecipesCount => _sceneObjects.Count;
 
-    public IReadOnlyList<SceneObject> Recipes => _sceneObject;
+    public IReadOnlyList<SceneObject> Recipes => _sceneObjects;
 
     public IEnumerator<SceneObject> GetEnumerator()
     {
-        return _sceneObject.GetEnumerator();
+        return _sceneObjects.GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
@@ -43,13 +43,13 @@ public class SceneData(string name) : IEnumerable<SceneObject>
 
     public void AddRecipe(SceneObject recipe)
     {
-        _sceneObject.Add(recipe);
+        _sceneObjects.Add(recipe);
         Touch();
     }
 
     public bool RemoveRecipe(SceneObject recipe)
     {
-        var removed = _sceneObject.Remove(recipe);
+        var removed = _sceneObjects.Remove(recipe);
         if (removed)
             Touch();
         return removed;
