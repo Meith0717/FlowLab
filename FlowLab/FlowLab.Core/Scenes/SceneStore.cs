@@ -14,7 +14,7 @@ using System.Text.Json;
 using FlowLab.Core;
 using FlowLab.Core.Scenes;
 
-namespace FlowLab.Scenes;
+namespace FlowLab.Core.Scenes;
 
 /// <summary>
 ///     Serialises scenes to and from disk. The file format is inert data: hand-edited
@@ -38,10 +38,18 @@ public static class SceneStore
     /// </summary>
     public static SceneData? Load(string filePath)
     {
-        var dto = JsonSerializer.Deserialize<SceneFileDto>(
-            File.ReadAllText(filePath),
-            SerializerOptions
-        );
+        string content;
+        try
+        {
+            content = File.ReadAllText(filePath);
+        }
+        catch (Exception exception)
+            when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+
+        var dto = JsonSerializer.Deserialize<SceneFileDto>(content, SerializerOptions);
         if (dto is not { Version: FormatVersion })
             return null;
 
