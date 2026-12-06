@@ -13,6 +13,7 @@ using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Core.Scenes;
 using FlowLab.Rendering;
 using FlowLab.Scenes;
+using FlowLab.Screens.Testing;
 using FlowLab.Screens.Widgets;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -76,6 +77,13 @@ public class SceneHud(
                 sceneHost.ClearBake();
                 _lastBakeCount = 0;
             }
+        );
+        particleMenu.AddEntry(
+            "Test",
+            () =>
+                _screenManager.AddScreen(
+                    new TestScreen(_appServices, sceneHost.Data, sceneScreen.Host.Camera3D!)
+                )
         );
 
         _topBar.AddSpacer(17f);
@@ -147,7 +155,7 @@ public class SceneHud(
         AddMeshPickerRow(content, font, contentProvider);
 
         content.Add(SectionLabel(font, "Placed Meshes"));
-        AddSelectionNavRow(content, font, contentProvider);
+        AddSelectionNavRow(content, contentProvider);
         AddTypeRow(content, font, contentProvider);
         AddDensityRow(content, font);
         AddReadout(
@@ -208,7 +216,7 @@ public class SceneHud(
         row.Add(addButton);
     }
 
-    private void AddSelectionNavRow(UiBox content, SpriteFont font, ContentProvider contentProvider)
+    private void AddSelectionNavRow(UiBox content, ContentProvider contentProvider)
     {
         var row = new UiBox(UiOrientation.Horizontal) { LayoutWeight = .12f, Gap = .04f };
         content.Add(row);

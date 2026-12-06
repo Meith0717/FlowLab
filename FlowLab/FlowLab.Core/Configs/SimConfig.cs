@@ -21,13 +21,13 @@ public class SimConfig(float maxParticleSize)
 
 public struct Viscosity()
 {
-    public float Fluid { get; set; } = 1;
+    public float Fluid { get; set; } = 5;
     public float Boundary { get; set; } = 1;
 }
 
 public struct PressureSolver()
 {
-    public float Stiffness { get; set; } = 50000f;
+    public float Stiffness { get; set; } = 100000f;
     public int MaxIterations { get; set; } = 100;
     public int MinIterations { get; set; } = 2;
     public double MinDensityError { get; set; } = 0.1f;
