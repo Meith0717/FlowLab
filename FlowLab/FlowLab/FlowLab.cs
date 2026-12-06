@@ -94,8 +94,6 @@ public class FlowLab : Game
     protected override void Update(GameTime gameTime)
     {
         _appHost.Update(gameTime, GraphicsDevice);
-        if (_appHost.InputHandler.HasAction((byte)ActionTypes.Escape))
-            _appHost.ScreenManager.Exit();
         base.Update(gameTime);
     }
 
