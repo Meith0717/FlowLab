@@ -30,4 +30,11 @@ public class TimedUpdater
             TimedAction?.Invoke();
         }
     }
+
+    public void Dispose()
+    {
+        TimedAction = null;
+        _elapsed = Interval = 0;
+        _nextTrigger = 1;
+    }
 }
