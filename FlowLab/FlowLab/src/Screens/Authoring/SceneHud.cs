@@ -56,17 +56,16 @@ public class SceneHud(
         var graphics = _appServices.GetService<GraphicsDevice>();
         _panelTexture = ProceduralTextures.RoundedRect(graphics, 350, 700, 12);
 
-        _topBar = new TopBarWidget(appServices, out var bar);
+        _topBar = new TopBarWidget(_appServices, out var bar);
         Root.Add(bar);
 
         var fileMenu = _topBar.AddMenu("Scene");
-        fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
         fileMenu.AddEntry("Save", () => _sceneLibrary.Save(sceneHost.Data));
         fileMenu.AddEntry(
             "Settings",
-            () => _screenManager.AddScreen(new SettingsScreen(appServices))
+            () => _screenManager.AddScreen(new SettingsScreen(_appServices))
         );
-        fileMenu.AddEntry("Export", () => { });
+        fileMenu.AddEntry("Close", () => _screenManager.PopScreenAndAbove(sceneScreen));
 
         var particleMenu = _topBar.AddMenu("Particles");
         particleMenu.AddEntry("Build", () => _lastBakeCount = sceneHost.Bake());
