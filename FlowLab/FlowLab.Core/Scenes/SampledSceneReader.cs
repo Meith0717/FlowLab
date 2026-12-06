@@ -18,7 +18,6 @@ public class SampledSceneReader(World world)
 
     public IReadOnlyList<Entity> Spawned => _spawned;
 
-    /// <summary>Destroys every particle spawned by the last read.</summary>
     public void Clear()
     {
         foreach (var entity in _spawned)
@@ -26,7 +25,6 @@ public class SampledSceneReader(World world)
         _spawned.Clear();
     }
 
-    /// <summary>Spawns every particle of the scene; returns the total particle count.</summary>
     public int Read(
         SampledScene scene,
         float particleSize,
@@ -36,6 +34,15 @@ public class SampledSceneReader(World world)
         Clear();
 
         var factory = new ParticleFactory(world);
+        foreach (var position in scene.StaticBoundaryParticles)
+            Spawn(
+                factory,
+                position,
+                ParticleType.StaticBoundary,
+                particleSize,
+                configureComponents: configureComponents
+            );
+
         foreach (var (restDensity, positions) in scene.Fluids)
         foreach (var position in positions)
             Spawn(
@@ -47,16 +54,28 @@ public class SampledSceneReader(World world)
                 configureComponents
             );
 
-        foreach (var position in scene.StaticBoundaryParticles)
-            Spawn(
-                factory,
-                position,
-                ParticleType.StaticBoundary,
-                particleSize,
-                configureComponents: configureComponents
+        AssertOrder();
+        return _spawned.Count;
+    }
+
+    private void AssertOrder()
+    {
+        if (world.EntityCount != _spawned.Count)
+            throw new InvalidOperationException(
+                $"World holds {world.EntityCount} entities but {_spawned.Count} were spawned here."
             );
 
-        return _spawned.Count;
+        var boundaryColumn = world.GetComponentColumn<Tags.BoundaryTag>();
+        var fluidSeen = false;
+        foreach (var entity in _spawned)
+        {
+            var isBoundary = boundaryColumn.Has(entity);
+            if (isBoundary && fluidSeen)
+                throw new InvalidOperationException(
+                    "Spawn order violated: boundary particle after fluid particles."
+                );
+            fluidSeen |= !isBoundary;
+        }
     }
 
     private void Spawn(
