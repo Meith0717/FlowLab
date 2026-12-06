@@ -14,8 +14,6 @@ namespace FlowLab.Core.Systems;
 
 public class NonPressureSystem(SimConfig config) : IUpdateSystem
 {
-    private const float Viscosity = 1f;
-
     public void Initialize(World world) { }
 
     public void Update(double elapsedMs, World world)
@@ -30,6 +28,7 @@ public class NonPressureSystem(SimConfig config) : IUpdateSystem
                 ref Components.ComputationCache eComputationCache
             ) =>
             {
+                var viscosity = config.Viscosity.Fluid;
                 eKinematics.NonPressureAccelerations = new Vector3(0, -config.Gravity, 0);
 
                 for (var i = 0; i < eComputationCache.Neighbours.Count; i++)
@@ -51,10 +50,10 @@ public class NonPressureSystem(SimConfig config) : IUpdateSystem
                     var res =
                         volume * (dotVelocityPosition / dotPositionPosition) * kernelDerivative;
 
-                    eKinematics.NonPressureAccelerations += 2f * Viscosity * res;
+                    eKinematics.NonPressureAccelerations += 2f * viscosity * res;
                 }
 
-                eKinematics.NonPressureAccelerations *= config.TimeStep;
+                eKinematics.NonPressureAccelerations *= config.DeltaT;
                 eKinematics.IntermediateVelocity =
                     eKinematics.Velocity + eKinematics.NonPressureAccelerations;
             }

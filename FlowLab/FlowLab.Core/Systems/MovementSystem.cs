@@ -20,10 +20,10 @@ public class MovementSystem(SimConfig simConfig) : IUpdateSystem
         world.ForEachParallel(
             (Entity _, ref Tags.FluidTag _, ref Components.Kinematics eKinematics) =>
             {
-                eKinematics.PressureAcceleration *= simConfig.TimeStep;
+                eKinematics.PressureAcceleration *= simConfig.DeltaT;
                 eKinematics.Velocity =
                     eKinematics.IntermediateVelocity + eKinematics.PressureAcceleration;
-                eKinematics.Position += eKinematics.Velocity * simConfig.TimeStep;
+                eKinematics.Position += eKinematics.Velocity * simConfig.DeltaT;
             }
         );
     }

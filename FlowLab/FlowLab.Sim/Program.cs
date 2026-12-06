@@ -38,7 +38,7 @@ internal static class Program
         Console.WriteLine($"Scene   : {scene.Name}");
         Console.WriteLine($"Objects : {scene.ObjectsCount}");
         Console.WriteLine(
-            $"Config  : particle size {config.MaxParticleSize}, time step {config.TimeStep}s"
+            $"Config  : particle size {config.MaxParticleSize}, time step {config.DeltaT}s"
         );
 
         var modelsDirectory = Path.Combine(
@@ -49,7 +49,8 @@ internal static class Program
         var meshManager = new MeshManager(modelsDirectory).LoadContent();
         var sampled = new SceneBaker(meshManager).Bake(scene, config.MaxParticleSize);
 
-        var particleCount = sampled.Fluids.Values.Sum(group => group.Length)
+        var particleCount =
+            sampled.Fluids.Values.Sum(group => group.Length)
             + sampled.StaticBoundaryParticles.Length;
         Console.WriteLine($"Particles: {particleCount}");
         foreach (var (restDensity, positions) in sampled.Fluids)
@@ -80,9 +81,9 @@ internal static class Program
 
         while (!cts.IsCancellationRequested)
         {
-            world.Update(config.TimeStep * 1000.0);
+            world.Update(config.DeltaT * 1000.0);
             steps++;
-            simTime += config.TimeStep;
+            simTime += config.DeltaT;
 
             if (stopwatch.ElapsedMilliseconds < 1000)
                 continue;

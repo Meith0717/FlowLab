@@ -9,16 +9,26 @@ namespace FlowLab.Core.Configs;
 [Serializable]
 public class SimConfig(float maxParticleSize)
 {
-    public readonly float MaxParticleSize = maxParticleSize;
-    public readonly float ScaledParticleDiameter2 = 0.01f * (maxParticleSize * maxParticleSize);
-    public readonly float SpatialHashQueryRadius = maxParticleSize * 2f;
+    public float MaxParticleSize { get; } = maxParticleSize;
+    public float ScaledParticleDiameter2 { get; } = 0.01f * (maxParticleSize * maxParticleSize);
+    public float SpatialHashQueryRadius { get; } = maxParticleSize * 2f;
 
-    public float FViscosity { get; set; } = 1f;
-    public float BViscosity { get; set; } = 1f;
-    public float TimeStep { get; set; } = .005f;
+    public float DeltaT { get; set; } = .005f;
     public float Gravity { get; set; } = 9.81f;
+    public Viscosity Viscosity { get; set; } = new();
+    public PressureSolver PressureSolver { get; set; } = new();
+}
+
+public struct Viscosity()
+{
+    public float Fluid { get; set; } = 1;
+    public float Boundary { get; set; } = 1;
+}
+
+public struct PressureSolver()
+{
+    public float Stiffness { get; set; } = 50000f;
     public int MaxIterations { get; set; } = 100;
     public int MinIterations { get; set; } = 2;
     public double MinDensityError { get; set; } = 0.1f;
-    public float Stiffness { get; set; } = 50000f;
 }

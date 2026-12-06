@@ -17,11 +17,11 @@ public class WcPressureSystem(SimConfig config) : IUpdateSystem
 
     public void Update(double elapsedMs, World world)
     {
+        var stiffness = config.PressureSolver.Stiffness;
         world.ForEachParallel(
             (Entity _, ref Components.Properties properties) =>
             {
-                properties.Pressure =
-                    config.Stiffness * (properties.Density / properties.RestDensity - 1);
+                properties.Pressure = stiffness * (properties.Density / properties.RestDensity - 1);
                 properties.Pressure = float.Max(properties.Pressure, 0);
             }
         );
