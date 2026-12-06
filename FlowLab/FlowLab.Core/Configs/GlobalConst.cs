@@ -1,4 +1,4 @@
-// FlowLab.Core - GlobalConfig.cs
+// FlowLab.Core - GlobalConst.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
@@ -6,7 +6,7 @@
 
 namespace FlowLab.Core.Configs;
 
-public static class GlobalConfig
+public static class GlobalConst
 {
     public const int MaxParticles = 1_000_000;
     public const float JacobiRelaxation = .4f;
