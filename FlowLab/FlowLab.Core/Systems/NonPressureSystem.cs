@@ -28,36 +28,64 @@ public class NonPressureSystem(SimConfig config) : IUpdateSystem
                 ref Components.ComputationCache eComputationCache
             ) =>
             {
-                var viscosity = config.Viscosity.Fluid;
                 eKinematics.NonPressureAccelerations = new Vector3(0, -config.Gravity, 0);
 
-                for (var i = 0; i < eComputationCache.Neighbours.Count; i++)
-                {
-                    var nE = eComputationCache.Neighbours[i];
+                for (var i = 0; i < eComputationCache.FluidNeighbourCount; i++)
+                    ComputeViscosity(
+                        kinematicsColumn,
+                        propertyColumn,
+                        ref eKinematics,
+                        eComputationCache,
+                        i,
+                        config.Viscosity.Fluid
+                    );
 
-                    ref var nKinematics = ref kinematicsColumn.GetRef(nE);
-                    ref var nProperty = ref propertyColumn.GetRef(nE);
-
-                    var xIj = eKinematics.Position - nKinematics.Position;
-                    var dotPositionPosition =
-                        Vector3.Dot(xIj, xIj) + config.ScaledParticleDiameter2;
-
-                    var vIj = eKinematics.Velocity - nKinematics.Velocity;
-                    var dotVelocityPosition = Vector3.Dot(vIj, xIj);
-
-                    var kernelDerivative = eComputationCache.GradientKernels[i];
-                    var volume = 1f / nProperty.ParticleDensity;
-                    var res =
-                        volume * (dotVelocityPosition / dotPositionPosition) * kernelDerivative;
-
-                    eKinematics.NonPressureAccelerations += 2f * viscosity * res;
-                }
+                for (
+                    var i = eComputationCache.FluidNeighbourCount;
+                    i < eComputationCache.Neighbours.Count;
+                    i++
+                )
+                    ComputeViscosity(
+                        kinematicsColumn,
+                        propertyColumn,
+                        ref eKinematics,
+                        eComputationCache,
+                        i,
+                        config.Viscosity.Boundary
+                    );
 
                 eKinematics.NonPressureAccelerations *= config.DeltaT;
                 eKinematics.IntermediateVelocity =
                     eKinematics.Velocity + eKinematics.NonPressureAccelerations;
             }
         );
+    }
+
+    private void ComputeViscosity(
+        ComponentColumn<Components.Kinematics> kinematicsColumn,
+        ComponentColumn<Components.Properties> propertyColumn,
+        ref Components.Kinematics eKinematics,
+        Components.ComputationCache eComputationCache,
+        int i,
+        float viscosity
+    )
+    {
+        var nE = eComputationCache.Neighbours[i];
+
+        ref var nKinematics = ref kinematicsColumn.GetRef(nE);
+        ref var nProperty = ref propertyColumn.GetRef(nE);
+
+        var xIj = eKinematics.Position - nKinematics.Position;
+        var dotPositionPosition = Vector3.Dot(xIj, xIj) + config.ScaledParticleDiameter2;
+
+        var vIj = eKinematics.Velocity - nKinematics.Velocity;
+        var dotVelocityPosition = Vector3.Dot(vIj, xIj);
+
+        var kernelDerivative = eComputationCache.GradientKernels[i];
+        var volume = 1f / nProperty.ParticleDensity;
+        var res = volume * (dotVelocityPosition / dotPositionPosition) * kernelDerivative;
+
+        eKinematics.NonPressureAccelerations += 2f * viscosity * res;
     }
 
     public void Dispose() { }
