@@ -4,8 +4,6 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.IO;
 using System.Numerics;
 using System.Text;
 
@@ -19,10 +17,15 @@ public sealed class RecordingWriter : IDisposable
         RecordingFormat.MagicByteCount + sizeof(int) + sizeof(float) * 2;
 
     private int _boundaryCount;
-    private BinaryWriter? _writer;
     private int _totalParticles;
+    private BinaryWriter? _writer;
 
     public bool IsRecording => _writer is not null;
+
+    public void Dispose()
+    {
+        End();
+    }
 
     public void Begin(
         string filePath,
@@ -95,6 +98,7 @@ public sealed class RecordingWriter : IDisposable
             writer.Write(spawn.RestDensity);
             writer.Write(spawn.Positions.Length);
         }
+
         _totalParticles += spawnedCount;
     }
 
@@ -105,11 +109,6 @@ public sealed class RecordingWriter : IDisposable
 
         _writer.Dispose();
         _writer = null;
-    }
-
-    public void Dispose()
-    {
-        End();
     }
 
     private void AssertRecording()

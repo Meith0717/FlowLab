@@ -4,9 +4,6 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Numerics;
 using System.Text;
 
@@ -39,7 +36,7 @@ public sealed class RecordingReader : IDisposable
         _reader.BaseStream.Position = headerSize;
     }
 
-    public int Version { get; private set; }
+    public int Version { get; }
 
     public float ParticleSize { get; private set; }
 
@@ -49,11 +46,16 @@ public sealed class RecordingReader : IDisposable
 
     public DateTime RecordingStart { get; private set; }
 
-    public int BoundaryCount { get; private set; }
+    public int BoundaryCount { get; }
 
     public Vector3[] Positions { get; private set; } = [];
 
     public List<float> FluidDensities { get; } = [];
+
+    public void Dispose()
+    {
+        _reader.Dispose();
+    }
 
     public bool ReadNext()
     {
@@ -78,24 +80,17 @@ public sealed class RecordingReader : IDisposable
 
         var positions = new Vector3[count];
         for (var i = 0; i < count; i++)
-        {
             positions[i] = new Vector3(
                 _reader.ReadSingle(),
                 _reader.ReadSingle(),
                 _reader.ReadSingle()
             );
-        }
         Positions = positions;
 
         if (flag == RecordingFormat.FlagSpawned)
             ReadSpawnGroups(newCount);
 
         return true;
-    }
-
-    public void Dispose()
-    {
-        _reader.Dispose();
     }
 
     private void ReadSpawnGroups(int expectedNew)

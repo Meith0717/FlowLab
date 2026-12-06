@@ -17,7 +17,7 @@ public class MoveByMouse(float speed = 1) : ICamera3DBehavior
     private MouseState _prevMouseState;
     private float _yaw;
 
-    /// <summary>Starts with the given orientation, matching <see cref="Camera3D.Forward"/>.</summary>
+    /// <summary>Starts with the given orientation, matching <see cref="Camera3D.Forward" />.</summary>
     public MoveByMouse(float yaw, float pitch, float speed = 1)
         : this(speed)
     {

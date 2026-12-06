@@ -61,6 +61,8 @@ public class NonPressureSystem(SimConfig config) : IUpdateSystem
         );
     }
 
+    public void Dispose() { }
+
     private void ComputeViscosity(
         ComponentColumn<Components.Kinematics> kinematicsColumn,
         ComponentColumn<Components.Properties> propertyColumn,
@@ -87,6 +89,4 @@ public class NonPressureSystem(SimConfig config) : IUpdateSystem
 
         eKinematics.NonPressureAccelerations += 2f * viscosity * res;
     }
-
-    public void Dispose() { }
 }

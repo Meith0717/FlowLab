@@ -27,8 +27,8 @@ public class SceneHost(
     public readonly SimConfig Config = config;
     public readonly SceneData Data = data;
     public readonly SceneBaker SceneBaker = new(meshManager);
-    public readonly SampledSceneReader SceneReader = new(world);
     public readonly SceneEditor SceneEditor = new(data);
+    public readonly SampledSceneReader SceneReader = new(world);
     private readonly GridRenderer _gridRenderer = new(graphics);
     private readonly SceneGizmo _sceneGizmo = new(graphics, config.MaxParticleSize);
     private readonly SceneRenderer _sceneRenderer = new(graphics, meshManager);

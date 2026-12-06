@@ -4,15 +4,8 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-#nullable enable
-
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Numerics;
 using System.Text.Json;
-using FlowLab.Core;
-using FlowLab.Core.Scenes;
 
 namespace FlowLab.Core.Scenes;
 

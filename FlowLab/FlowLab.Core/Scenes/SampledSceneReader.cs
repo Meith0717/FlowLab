@@ -4,8 +4,6 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.ArchetypeEcs.Entities;
 using Vector3 = System.Numerics.Vector3;

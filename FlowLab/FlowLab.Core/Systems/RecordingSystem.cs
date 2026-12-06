@@ -20,14 +20,20 @@ public class RecordingSystem(
 ) : IUpdateSystem
 {
     private readonly HashSet<Entity> _known = [];
-    private readonly List<Entity> _registry = []; // slot order: boundary first, fluid in detection order
     private readonly List<(Entity Entity, float RestDensity)> _newcomers = [];
+    private readonly List<Entity> _registry = []; // slot order: boundary first, fluid in detection order
     private readonly TimedUpdater _timedUpdater = new() { Interval = recordInterval };
     private Vector3[] _frameBuffer = [];
 
-    public void Initialize(World world) => _timedUpdater.TimedAction = () => RecordFrame(world);
+    public void Initialize(World world)
+    {
+        _timedUpdater.TimedAction = () => RecordFrame(world);
+    }
 
-    public void Update(double elapsedMs, World world) => _timedUpdater.Update(config.DeltaT);
+    public void Update(double elapsedMs, World world)
+    {
+        _timedUpdater.Update(config.DeltaT);
+    }
 
     public void Dispose()
     {

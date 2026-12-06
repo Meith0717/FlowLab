@@ -23,10 +23,11 @@ public static class Components
     public struct ComputationCache()
     {
         /// <summary>
-        ///   Sorted each step: fluid neighbours first, boundary neighbours last;
-        ///   <see cref="FluidNeighbourCount"/> marks the split between the two ranges.
+        ///     Sorted each step: fluid neighbours first, boundary neighbours last;
+        ///     <see cref="FluidNeighbourCount" /> marks the split between the two ranges.
         /// </summary>
         public readonly List<Entity> Neighbours = [];
+
         public int FluidNeighbourCount;
 
         public readonly List<float> Kernels = [];

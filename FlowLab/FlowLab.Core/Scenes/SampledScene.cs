@@ -4,7 +4,6 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace FlowLab.Core.Scenes;
@@ -15,13 +14,13 @@ namespace FlowLab.Core.Scenes;
 /// </summary>
 public class SampledScene
 {
+    public readonly Dictionary<float, Vector3[]> Fluids;
+
+    public readonly Vector3[] StaticBoundaryParticles;
+
     public SampledScene(Dictionary<float, Vector3[]> fluids, Vector3[] staticBoundaryParticles)
     {
         Fluids = fluids;
         StaticBoundaryParticles = staticBoundaryParticles;
     }
-
-    public readonly Dictionary<float, Vector3[]> Fluids;
-
-    public readonly Vector3[] StaticBoundaryParticles;
 }

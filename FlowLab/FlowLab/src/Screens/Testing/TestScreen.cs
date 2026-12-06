@@ -26,13 +26,12 @@ namespace FlowLab.Screens.Testing;
 public class TestScreen : GameScreen
 {
     private static readonly SimConfig Config = new(1);
-
-    private readonly GameServiceContainer _services;
     private readonly GridRenderer _gridRenderer;
     private readonly MeshManager _meshManager;
     private readonly SampledSceneReader _reader;
     private readonly SceneData _scene;
-    private double _simTime;
+
+    private readonly GameServiceContainer _services;
 
     public TestScreen(GameServiceContainer services, SceneData scene, Camera3D editorCamera)
         : base(services, RuntimeDimension.ThreeD, false, false)
@@ -71,13 +70,13 @@ public class TestScreen : GameScreen
         _services = services;
     }
 
+    public double SimTime { get; private set; }
+
     public override void Initialize()
     {
         _services.GetService<ScreenManager>().AddScreen(new TestHud(_services, this));
         base.Initialize();
     }
-
-    public double SimTime => _simTime;
 
     public void Reset()
     {
@@ -87,7 +86,7 @@ public class TestScreen : GameScreen
     public override void Update(double elapsedMs, InputHandler inputHandler, float uiScale)
     {
         base.Update(elapsedMs, inputHandler, uiScale);
-        _simTime += Config.DeltaT;
+        SimTime += Config.DeltaT;
     }
 
     public override void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
@@ -111,6 +110,6 @@ public class TestScreen : GameScreen
             Config.MaxParticleSize,
             components => components.Add(new ParticleShaderData(Config.MaxParticleSize, 0))
         );
-        _simTime = 0;
+        SimTime = 0;
     }
 }

@@ -15,8 +15,8 @@ namespace FlowLab.Screens.Testing;
 public class TestHud(GameServiceContainer appServices, TestScreen testScreen)
     : UiScreen(appServices, true, true)
 {
-    private TopBarWidget _topBar;
     private readonly GameServiceContainer _appServices = appServices;
+    private TopBarWidget _topBar;
 
     public override void Initialize()
     {
