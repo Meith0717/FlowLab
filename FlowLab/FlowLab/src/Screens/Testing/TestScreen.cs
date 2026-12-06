@@ -16,6 +16,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App.Content;
 using MonoKit.App.Input;
+using MonoKit.App.Screens;
 using MonoKit.Game;
 using MonoKit.Game.Camera;
 using MonoKit.Game.Screens;
@@ -26,6 +27,7 @@ public class TestScreen : GameScreen
 {
     private static readonly SimConfig Config = new(1);
 
+    private readonly GameServiceContainer _services;
     private readonly GridRenderer _gridRenderer;
     private readonly MeshManager _meshManager;
     private readonly SampledSceneReader _reader;
@@ -66,6 +68,13 @@ public class TestScreen : GameScreen
         SpawnScene();
 
         _gridRenderer = new GridRenderer(graphics);
+        _services = services;
+    }
+
+    public override void Initialize()
+    {
+        _services.GetService<ScreenManager>().AddScreen(new TestHud(_services, this));
+        base.Initialize();
     }
 
     public double SimTime => _simTime;
