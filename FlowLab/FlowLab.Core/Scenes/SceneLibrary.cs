@@ -57,7 +57,7 @@ public sealed class SceneLibrary
         _entries.Clear();
         Directory.CreateDirectory(_directoryPath);
 
-        foreach (var filePath in Directory.EnumerateFiles(_directoryPath, "*.json"))
+        foreach (var filePath in Directory.EnumerateFiles(_directoryPath, "*.flsn"))
             try
             {
                 var sceneData = SceneStore.Load(filePath);
@@ -87,7 +87,7 @@ public sealed class SceneLibrary
         var clean = new string(
             sceneName.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).ToArray()
         ).Trim();
-        return $"{(clean.Length > 0 ? clean : "untitled")}.json";
+        return $"{(clean.Length > 0 ? clean : "untitled")}.flsn";
     }
 
     public sealed record Entry(
