@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using FlowLab.Configs;
+using FlowLab.Core;
 using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Effects;
 using FlowLab.Input;
@@ -33,10 +34,7 @@ public class FlowLab : Game
         graphics.PreferredBackBufferHeight = 1080;
         graphics.PreferredBackBufferWidth = 1920;
 
-        _appHost = new AppHost(this, graphics)
-        {
-            PathService = new PathService("FlowLab", Environment.SpecialFolder.MyDocuments),
-        };
+        _appHost = new AppHost(this, graphics) { PathService = DataPaths.PathService };
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
@@ -45,16 +43,13 @@ public class FlowLab : Game
     protected override void Initialize()
     {
         var pathService = _appHost.PathService;
-        pathService.RegisterPath(AppPaths.Models, "Models");
-        pathService.RegisterPath(AppPaths.Scenes, "Scenes");
-        pathService.RegisterPath(AppPaths.Config, "Config");
 
-        var meshManager = new MeshManager(pathService.GetPath(AppPaths.Models)).LoadContent();
+        var meshManager = new MeshManager(pathService.GetPath(DataPaths.Models)).LoadContent();
         Services.AddService(meshManager);
-        Services.AddService(new SceneLibrary(pathService.GetPath(AppPaths.Scenes), meshManager));
+        Services.AddService(new SceneLibrary(pathService.GetPath(DataPaths.Scenes), meshManager));
 
         var userConfigStore = new UserConfigStore(
-            Path.Combine(pathService.GetPath(AppPaths.Config), "userconfig.json")
+            Path.Combine(pathService.GetPath(DataPaths.Config), "userconfig.json")
         );
         Services.AddService(userConfigStore);
         var userConfig = userConfigStore.Config;
