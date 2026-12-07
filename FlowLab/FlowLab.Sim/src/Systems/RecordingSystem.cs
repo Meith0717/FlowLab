@@ -5,13 +5,14 @@
 // all output reviewed and adapted by the author.
 
 using System.Numerics;
+using FlowLab.Core;
 using FlowLab.Core.Configs;
 using FlowLab.Core.Recording;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.ArchetypeEcs.Entities;
 using MonoKit.Game.ArchetypeEcs.Systems;
 
-namespace FlowLab.Core.Systems;
+namespace FlowLab.Sim.Systems;
 
 public class RecordingSystem(
     SimConfig config,

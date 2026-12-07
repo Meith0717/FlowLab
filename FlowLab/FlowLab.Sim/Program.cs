@@ -12,6 +12,7 @@ using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Core.Recording;
 using FlowLab.Core.Scenes;
 using FlowLab.Core.Systems;
+using FlowLab.Sim.Systems;
 using MonoKit.Game.ArchetypeEcs;
 using Spectre.Console;
 
@@ -171,31 +172,33 @@ internal static class Program
         table.AddRow("[dim]sim time[/]", "0.00 s");
         table.AddRow("[dim]speed[/]", "0 steps/s");
 
-        AnsiConsole.Live(table).Start(ctx =>
-        {
-            while (!cts.IsCancellationRequested)
+        AnsiConsole
+            .Live(table)
+            .Start(ctx =>
             {
-                world.Update(config.DeltaT * 1000.0);
-                windowSteps++;
-                totalSteps++;
-                simTime += config.DeltaT;
+                while (!cts.IsCancellationRequested)
+                {
+                    world.Update(config.DeltaT * 1000.0);
+                    windowSteps++;
+                    totalSteps++;
+                    simTime += config.DeltaT;
 
-                if (stopwatch.ElapsedMilliseconds < 1000)
-                    continue;
+                    if (stopwatch.ElapsedMilliseconds < 1000)
+                        continue;
 
-                table.UpdateCell(0, 1, new Markup($"{totalSteps}"));
-                table.UpdateCell(1, 1, new Markup($"{simTime:F2} s"));
-                table.UpdateCell(
-                    2,
-                    1,
-                    new Markup($"{windowSteps / stopwatch.Elapsed.TotalSeconds:F0} steps/s")
-                );
-                ctx.Refresh();
+                    table.UpdateCell(0, 1, new Markup($"{totalSteps}"));
+                    table.UpdateCell(1, 1, new Markup($"{simTime:F2} s"));
+                    table.UpdateCell(
+                        2,
+                        1,
+                        new Markup($"{windowSteps / stopwatch.Elapsed.TotalSeconds:F0} steps/s")
+                    );
+                    ctx.Refresh();
 
-                stopwatch.Restart();
-                windowSteps = 0;
-            }
-        });
+                    stopwatch.Restart();
+                    windowSteps = 0;
+                }
+            });
 
         return (totalSteps, simTime);
     }
@@ -234,7 +237,11 @@ internal static class Program
             }
         }
 
-        var prompt = new SelectionPrompt<SceneLibrary.Entry> { Title = "Select a scene", PageSize = 10 };
+        var prompt = new SelectionPrompt<SceneLibrary.Entry>
+        {
+            Title = "Select a scene",
+            PageSize = 10,
+        };
         prompt.Converter = entry =>
         {
             var name = Markup.Escape(entry.Data.Name);
