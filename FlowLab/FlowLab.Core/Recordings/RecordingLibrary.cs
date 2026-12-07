@@ -41,6 +41,13 @@ public sealed class RecordingLibrary
         OnRefresh?.Invoke();
     }
 
+    public void Delete(Entry entry)
+    {
+        if (File.Exists(entry.FilePath))
+            File.Delete(entry.FilePath);
+        Refresh();
+    }
+
     public sealed record Entry(string FilePath, RecordingHeader Header)
     {
         public Recording Open() => new(FilePath);
