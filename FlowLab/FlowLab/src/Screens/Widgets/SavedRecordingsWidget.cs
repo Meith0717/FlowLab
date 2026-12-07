@@ -8,10 +8,13 @@ using System;
 using FlowLab.Configs;
 using FlowLab.Core;
 using FlowLab.Core.Recordings;
+using FlowLab.Screens.Recordings;
 using FlowLab.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using FlowLab.Screens.Recordings;
 using MonoKit.App.Content;
+using MonoKit.App.Screens;
 using MonoKit.App.Ui;
 
 namespace FlowLab.Screens.Widgets;
@@ -22,6 +25,7 @@ public class SavedRecordingsWidget : IDisposable
 
     private readonly GameServiceContainer _appServices;
     private readonly ContentProvider _contentProvider;
+    private readonly ScreenManager _screenManager;
     private readonly SpriteFont _font;
     private readonly Texture2D _panelTexture;
     private readonly Texture2D _rowTexture;
@@ -32,6 +36,7 @@ public class SavedRecordingsWidget : IDisposable
     {
         _appServices = appServices;
         _contentProvider = appServices.GetService<ContentProvider>();
+        _screenManager = appServices.GetService<ScreenManager>();
         var graphics = _appServices.GetService<GraphicsDevice>();
         _font = _contentProvider.Get<SpriteFont>("defaultFont");
 
@@ -173,7 +178,10 @@ public class SavedRecordingsWidget : IDisposable
             AlignH = UiAlign.Center,
             AlignV = UiAlign.Center,
         };
-        openButton.Clicked += _ => { };
+        openButton.Clicked += _ =>
+            _appServices
+                .GetService<ScreenManager>()
+                .AddScreen(new RecordingScreen(_appServices, entry.Open()));
         hBox.Add(openButton);
 
         return hBox;
