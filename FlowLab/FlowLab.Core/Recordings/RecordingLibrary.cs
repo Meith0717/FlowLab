@@ -4,7 +4,7 @@
 // AI-assisted development with Mistral Vibe Code; all output
 // reviewed and adapted by the author.
 
-namespace FlowLab.Core.Recording;
+namespace FlowLab.Core.Recordings;
 
 public sealed class RecordingLibrary
 {

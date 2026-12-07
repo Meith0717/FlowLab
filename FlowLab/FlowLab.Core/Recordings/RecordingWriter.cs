@@ -7,7 +7,7 @@
 using System.Numerics;
 using System.Text;
 
-namespace FlowLab.Core.Recording;
+namespace FlowLab.Core.Recordings;
 
 public readonly record struct SpawnGroup(float RestDensity, Vector3[] Positions);
 

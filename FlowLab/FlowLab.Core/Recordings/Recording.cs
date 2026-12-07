@@ -6,7 +6,7 @@
 
 using System.Numerics;
 
-namespace FlowLab.Core.Recording;
+namespace FlowLab.Core.Recordings;
 
 public sealed class Recording : IDisposable
 {

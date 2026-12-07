@@ -6,7 +6,7 @@
 
 using System.Text;
 
-namespace FlowLab.Core.Recording;
+namespace FlowLab.Core.Recordings;
 
 internal readonly record struct FrameEntry(
     long Offset,
