@@ -20,6 +20,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
     private readonly ScreenManager _screenManager = appServices.GetService<ScreenManager>();
     private ContentProvider _contentProvider;
     private SpriteFont _defaultFont;
+    private SavedRecordingsWidget _recordingsWidget;
     private SavedSceneWidget _sceneWidget;
     private TopBarWidget _topBar;
 
@@ -69,6 +70,9 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
         };
         rootBox.Add(contentBox);
 
+        _recordingsWidget = new SavedRecordingsWidget(appServices, out var recordingsPanel);
+        contentBox.Add(recordingsPanel);
+
         _sceneWidget = new SavedSceneWidget(appServices, out var panel);
         _sceneWidget.BuildSceneList();
         contentBox.Add(panel);
@@ -77,6 +81,7 @@ public class MainMenu(GameServiceContainer appServices) : UiScreen(appServices)
     public override void Dispose()
     {
         _topBar.Dispose();
+        _recordingsWidget.Dispose();
         _sceneWidget.Dispose();
         GC.SuppressFinalize(this);
         base.Dispose();
