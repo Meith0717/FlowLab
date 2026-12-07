@@ -6,6 +6,7 @@
 
 using System;
 using FlowLab.Configs;
+using FlowLab.Core.Scenes;
 using FlowLab.Rendering;
 using FlowLab.Scenes;
 using FlowLab.Screens.Authoring;

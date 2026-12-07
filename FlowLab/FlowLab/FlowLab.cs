@@ -9,6 +9,7 @@ using System.IO;
 using FlowLab.Configs;
 using FlowLab.Core;
 using FlowLab.Core.Geometry.Meshes;
+using FlowLab.Core.Scenes;
 using FlowLab.Effects;
 using FlowLab.Input;
 using FlowLab.Scenes;

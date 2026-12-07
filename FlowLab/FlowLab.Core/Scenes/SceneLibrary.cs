@@ -1,17 +1,12 @@
-// FlowLab - SceneLibrary.cs
+// FlowLab.Core - SceneLibrary.cs
 // Copyright (c) 2026 Thierry Meiers
 // All rights reserved.
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using FlowLab.Core.Geometry.Meshes;
-using FlowLab.Core.Scenes;
 
-namespace FlowLab.Scenes;
+namespace FlowLab.Core.Scenes;
 
 public sealed class SceneLibrary
 {
@@ -26,7 +21,7 @@ public sealed class SceneLibrary
         Refresh();
     }
 
-    public Action OnRefresh { get; set; }
+    public Action? OnRefresh { get; set; }
 
     public IReadOnlyList<Entry> Entries => _entries;
 
