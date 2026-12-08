@@ -9,7 +9,7 @@ using System.Text.Json;
 using FlowLab.Core;
 using FlowLab.Core.Configs;
 using FlowLab.Core.Geometry.Meshes;
-using FlowLab.Core.Recording;
+using FlowLab.Core.Recordings;
 using FlowLab.Core.Scenes;
 using FlowLab.Core.Systems;
 using FlowLab.Sim.Systems;
@@ -100,7 +100,7 @@ internal static class Program
             .AddSystem(new WcPressureSystem(config))
             .AddSystem(new PressureAccelerationSystem(config))
             .AddSystem(new MovementSystem(config))
-            .AddSystem(new RecordingSystem(config, recordingWriter, 1))
+            .AddSystem(new RecordingSystem(config, recordingWriter, 0.01f))
             .Build();
 
         new SampledSceneReader(world).Read(sampled, config.MaxParticleSize);
