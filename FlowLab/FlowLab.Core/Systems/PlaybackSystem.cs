@@ -85,6 +85,16 @@ public class PlaybackSystem : IUpdateSystem, IDisposable
 
     public void Pause() => IsPlaying = false;
 
+    public void SeekTo(int frameIndex)
+    {
+        if (_world is null || _factory is null)
+            throw new InvalidOperationException("Playback system was not initialized.");
+        _recording.SeekFrame(frameIndex);
+        ApplyFrame();
+        _started = true;
+        IsFinished = false;
+    }
+
     public void Stop()
     {
         IsPlaying = false;

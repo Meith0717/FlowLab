@@ -27,6 +27,9 @@ public class RecordingScreen : GameScreen
     private readonly GridRenderer _gridRenderer;
     private readonly PlaybackSystem _playback;
 
+    /// <summary>The playback driving this screen; used by the HUD.</summary>
+    public PlaybackSystem Playback => _playback;
+
     public RecordingScreen(GameServiceContainer services, Recording recording)
         : base(services, RuntimeDimension.ThreeD, false, false)
     {
