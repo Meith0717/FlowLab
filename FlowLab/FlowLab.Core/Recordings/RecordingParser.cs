@@ -16,6 +16,8 @@ internal readonly record struct FrameEntry(
 
 public static class RecordingParser
 {
+    private const int Vector3ByteCount = 3 * sizeof(float);
+
     public static RecordingHeader ReadHeader(string filePath)
     {
         using var reader = new BinaryReader(File.OpenRead(filePath));
@@ -85,6 +87,4 @@ public static class RecordingParser
 
         return frames;
     }
-
-    private const int Vector3ByteCount = 3 * sizeof(float);
 }

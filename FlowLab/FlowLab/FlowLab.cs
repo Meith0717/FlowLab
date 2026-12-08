@@ -4,7 +4,6 @@
 // AI-assisted development using Mistral Vibe Code;
 // all output reviewed and adapted by the author.
 
-using System;
 using System.IO;
 using FlowLab.Configs;
 using FlowLab.Core;
@@ -12,13 +11,11 @@ using FlowLab.Core.Geometry.Meshes;
 using FlowLab.Core.Scenes;
 using FlowLab.Effects;
 using FlowLab.Input;
-using FlowLab.Scenes;
 using FlowLab.Screens;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoKit.App;
 using MonoKit.App.Content;
-using MonoKit.App.Core.IO;
 using MonoKit.App.Display;
 using MonoKit.App.Input.Listeners;
 

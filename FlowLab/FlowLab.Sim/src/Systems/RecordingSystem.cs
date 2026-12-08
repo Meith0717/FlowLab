@@ -7,7 +7,7 @@
 using System.Numerics;
 using FlowLab.Core;
 using FlowLab.Core.Configs;
-using FlowLab.Core.Recording;
+using FlowLab.Core.Recordings;
 using MonoKit.Game.ArchetypeEcs;
 using MonoKit.Game.ArchetypeEcs.Entities;
 using MonoKit.Game.ArchetypeEcs.Systems;

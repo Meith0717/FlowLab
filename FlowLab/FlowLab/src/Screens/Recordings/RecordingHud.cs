@@ -6,7 +6,6 @@
 
 using System;
 using FlowLab.Configs;
-using FlowLab.Core.Recordings;
 using FlowLab.Core.Systems;
 using FlowLab.Rendering;
 using FlowLab.Screens.Widgets;
@@ -23,23 +22,27 @@ public class RecordingHud(GameServiceContainer appServices, RecordingScreen reco
     : UiScreen(appServices, true, true)
 {
     private readonly GameServiceContainer _appServices = appServices;
-    private readonly PlaybackSystem _playback = recordingScreen.Playback;
-    private readonly UiSlider _frameSlider = new() { Height = 8 };
     private readonly ContentProvider _contentProvider = appServices.GetService<ContentProvider>();
-    private readonly Texture2D _playTexture = appServices
-        .GetService<ContentProvider>()
-        .Get<Texture2D>("play");
-    private readonly Texture2D _pauseTexture = appServices
-        .GetService<ContentProvider>()
-        .Get<Texture2D>("pause");
+    private readonly UiSlider _frameSlider = new() { Height = 8 };
+
     private readonly Texture2D _panelTexture = ProceduralTextures.RoundedRect(
         appServices.GetService<GraphicsDevice>(),
         600,
         60,
         12
     );
-    private TopBarWidget _topBar;
+
+    private readonly Texture2D _pauseTexture = appServices
+        .GetService<ContentProvider>()
+        .Get<Texture2D>("pause");
+
+    private readonly Texture2D _playTexture = appServices
+        .GetService<ContentProvider>()
+        .Get<Texture2D>("play");
+
+    private readonly PlaybackSystem _playback = recordingScreen.Playback;
     private UiButton _pauseButton;
+    private TopBarWidget _topBar;
 
     public override void Initialize()
     {

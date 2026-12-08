@@ -8,11 +8,10 @@ using System;
 using FlowLab.Configs;
 using FlowLab.Core;
 using FlowLab.Core.Recordings;
-using FlowLab.Screens.Recordings;
 using FlowLab.Rendering;
+using FlowLab.Screens.Recordings;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using FlowLab.Screens.Recordings;
 using MonoKit.App.Content;
 using MonoKit.App.Screens;
 using MonoKit.App.Ui;
@@ -25,12 +24,12 @@ public class SavedRecordingsWidget : IDisposable
 
     private readonly GameServiceContainer _appServices;
     private readonly ContentProvider _contentProvider;
-    private readonly ScreenManager _screenManager;
     private readonly SpriteFont _font;
     private readonly Texture2D _panelTexture;
-    private readonly Texture2D _rowTexture;
     private readonly RecordingLibrary _recordingLibrary;
     private readonly UiScrollArea _recordingList;
+    private readonly Texture2D _rowTexture;
+    private readonly ScreenManager _screenManager;
 
     public SavedRecordingsWidget(GameServiceContainer appServices, out UiContainer panel)
     {
@@ -40,7 +39,9 @@ public class SavedRecordingsWidget : IDisposable
         var graphics = _appServices.GetService<GraphicsDevice>();
         _font = _contentProvider.Get<SpriteFont>("defaultFont");
 
-        _recordingLibrary = new RecordingLibrary(DataPaths.PathService.GetPath(DataPaths.Recordings));
+        _recordingLibrary = new RecordingLibrary(
+            DataPaths.PathService.GetPath(DataPaths.Recordings)
+        );
         _recordingLibrary.OnRefresh += BuildRecordingList;
 
         _panelTexture = ProceduralTextures.RoundedRect(graphics, 600, 900, 12);

@@ -10,25 +10,23 @@ namespace FlowLab.Core.Recordings;
 
 public sealed class Recording : IDisposable
 {
-    private readonly BinaryReader _reader;
     private readonly List<FrameEntry> _frames;
-    private readonly RecordingHeader _header;
-    private int _currentFrame = -1;
+    private readonly BinaryReader _reader;
 
     public Recording(string filePath)
     {
         FilePath = filePath;
         _reader = new BinaryReader(File.OpenRead(filePath));
-        _header = RecordingParser.ParseHeader(_reader);
+        Header = RecordingParser.ParseHeader(_reader);
         _frames = RecordingParser.BuildIndex(_reader);
-        _header = _header with { FrameCount = _frames.Count };
+        Header = Header with { FrameCount = _frames.Count };
     }
 
     public string FilePath { get; }
 
-    public RecordingHeader Header => _header;
+    public RecordingHeader Header { get; }
 
-    public int CurrentFrame => _currentFrame;
+    public int CurrentFrame { get; private set; } = -1;
 
     public Vector3[] Positions { get; private set; } = [];
 
@@ -41,10 +39,10 @@ public sealed class Recording : IDisposable
 
     public bool ReadNext()
     {
-        if (_currentFrame + 1 >= _frames.Count)
+        if (CurrentFrame + 1 >= _frames.Count)
             return false;
 
-        SeekFrame(_currentFrame + 1);
+        SeekFrame(CurrentFrame + 1);
         return true;
     }
 
@@ -77,13 +75,11 @@ public sealed class Recording : IDisposable
             if (_frames[i].SpawnGroups is not { } groups)
                 continue;
             foreach (var (density, groupSize) in groups)
-            {
                 for (var k = 0; k < groupSize; k++)
                     FluidDensities.Add(density);
-            }
         }
 
-        _currentFrame = index;
+        CurrentFrame = index;
     }
 
     private static void ReadVector3s(BinaryReader reader, Vector3[] target)

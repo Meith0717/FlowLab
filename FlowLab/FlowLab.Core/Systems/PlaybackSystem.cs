@@ -13,14 +13,14 @@ namespace FlowLab.Core.Systems;
 
 public class PlaybackSystem : IUpdateSystem, IDisposable
 {
-    private readonly Recording _recording;
-    private readonly float _particleSize;
     private readonly Action<List<object>>? _configureComponents;
+    private readonly float _particleSize;
+    private readonly Recording _recording;
     private readonly List<Entity> _slots = [];
     private double _elapsedMs;
+    private ParticleFactory? _factory;
     private bool _started;
     private World? _world;
-    private ParticleFactory? _factory;
 
     public PlaybackSystem(
         Recording recording,
@@ -62,7 +62,9 @@ public class PlaybackSystem : IUpdateSystem, IDisposable
         {
             _elapsedMs = Math.Max(0, _elapsedMs - frameMs);
             if (_recording.ReadNext())
+            {
                 ApplyFrame();
+            }
             else
             {
                 IsPlaying = false;
@@ -70,6 +72,12 @@ public class PlaybackSystem : IUpdateSystem, IDisposable
                 return;
             }
         }
+    }
+
+    public void Dispose()
+    {
+        Clear();
+        _recording.Dispose();
     }
 
     public void Play()
@@ -83,7 +91,10 @@ public class PlaybackSystem : IUpdateSystem, IDisposable
         IsPlaying = true;
     }
 
-    public void Pause() => IsPlaying = false;
+    public void Pause()
+    {
+        IsPlaying = false;
+    }
 
     public void SeekTo(int frameIndex)
     {
@@ -99,12 +110,6 @@ public class PlaybackSystem : IUpdateSystem, IDisposable
     {
         IsPlaying = false;
         Clear();
-    }
-
-    public void Dispose()
-    {
-        Clear();
-        _recording.Dispose();
     }
 
     private void Restart()

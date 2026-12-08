@@ -23,12 +23,8 @@ namespace FlowLab.Screens.Recordings;
 /// <summary>Plays back a recording in a loop; no HUD for now.</summary>
 public class RecordingScreen : GameScreen
 {
-    private readonly GameServiceContainer _services;
     private readonly GridRenderer _gridRenderer;
-    private readonly PlaybackSystem _playback;
-
-    /// <summary>The playback driving this screen; used by the HUD.</summary>
-    public PlaybackSystem Playback => _playback;
+    private readonly GameServiceContainer _services;
 
     public RecordingScreen(GameServiceContainer services, Recording recording)
         : base(services, RuntimeDimension.ThreeD, false, false)
@@ -43,12 +39,12 @@ public class RecordingScreen : GameScreen
         camera3D.AddBehaviour(new MoveByMouse());
 
         var world = Host.World;
-        _playback = new PlaybackSystem(
+        Playback = new PlaybackSystem(
             recording,
             recording.Header.ParticleSize,
             components => components.Add(new ParticleShaderData(recording.Header.ParticleSize, 0))
         );
-        world.AddSystem(_playback);
+        world.AddSystem(Playback);
         world.AddSystem(
             new ParticleRenderingSystem(
                 Host.Camera3D!,
@@ -58,9 +54,12 @@ public class RecordingScreen : GameScreen
         );
 
         _gridRenderer = new GridRenderer(graphics);
-        _playback.Play();
+        Playback.Play();
         services.GetService<ScreenManager>().EffectEnabled = false;
     }
+
+    /// <summary>The playback driving this screen; used by the HUD.</summary>
+    public PlaybackSystem Playback { get; }
 
     public override void Initialize()
     {
@@ -73,8 +72,8 @@ public class RecordingScreen : GameScreen
         base.Update(elapsedMs, inputHandler, uiScale);
 
         // Loop: restart the recording when playback runs out.
-        if (_playback.IsFinished)
-            _playback.Play();
+        if (Playback.IsFinished)
+            Playback.Play();
     }
 
     public override void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)

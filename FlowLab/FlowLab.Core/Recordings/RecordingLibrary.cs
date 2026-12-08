@@ -27,7 +27,6 @@ public sealed class RecordingLibrary
         Directory.CreateDirectory(_directoryPath);
 
         foreach (var filePath in Directory.EnumerateFiles(_directoryPath, "*.flrec"))
-        {
             try
             {
                 _entries.Add(new Entry(filePath, RecordingParser.ReadHeader(filePath)));
@@ -36,7 +35,6 @@ public sealed class RecordingLibrary
             {
                 // Corrupt or truncated recording: skip it rather than kill the listing.
             }
-        }
 
         OnRefresh?.Invoke();
     }
@@ -50,6 +48,9 @@ public sealed class RecordingLibrary
 
     public sealed record Entry(string FilePath, RecordingHeader Header)
     {
-        public Recording Open() => new(FilePath);
+        public Recording Open()
+        {
+            return new Recording(FilePath);
+        }
     }
 }
