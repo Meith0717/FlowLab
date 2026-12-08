@@ -24,7 +24,7 @@ public class TestHud(GameServiceContainer appServices, TestScreen testScreen)
         Root.Add(bar);
 
         _topBar.AddButton(
-            "Exit",
+            "Close",
             () => _appServices.GetService<ScreenManager>().PopScreenAndAbove(testScreen)
         );
         _topBar.AddButton("Reset", testScreen.Reset);
